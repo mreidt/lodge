@@ -294,17 +294,104 @@ Pré-requisito: Claude Code com `/plugin` disponível e `jq` instalado.
    - geração de `CLAUDE.md`, `docs/specs/EXECUCAO.md` e `.claude/settings.json` com `extraKnownMarketplaces` e `enabledPlugins` para `lodge@lodge`;
    - nenhum arquivo existente sobrescrito sem confirmação explícita.
    Commitar esses arquivos antes do passo seguinte (`git add -A && git commit -m "chore: bootstrap lodge"`).
-4. Criar a spec trivial `docs/specs/01-trivial.md` com:
-   - `## Perfil de execução` com `verificar` = `npm run lint`, `testar` = `npm test`, `validar` = `npm test`;
-   - um único bloco "BLOCO 1 — criar `hello.txt`", risco Baixo, critério: `hello.txt` com a linha `ola`;
-   - passo 0 com `git add -A && git commit -m "feat: add hello file"`.
-   Commitar a spec: `git add -A && git commit -m "docs: add trivial spec"`.
-5. Rodar `/lodge:run-spec docs/specs/01-trivial.md`. Confirmar, em ordem:
-   - despacho de `lodge:spec-implementer-light` (com namespace) na branch da fase;
-   - o implementador cria `hello.txt` e faz o commit com a mensagem do passo 0;
-   - despacho de `lodge:spec-reviewer` e retorno de veredito (`APROVADO` ou correção com achados);
-   - a skill não tenta `push` nem abre PR: como não há remoto, o `run-spec` deve parar antes de `lodge:spec-pr-creator` ou registrar a falha de push sem tentar contornar.
-6. Conferir o resultado no repositório de teste: `git log --oneline` (commit do bloco presente), `git status` limpo, `hello.txt` com `ola`, `git remote -v` vazio.
+4. Criar a spec trivial dentro de `~/tmp/lodge-e2e` (spec completa, no formato que o `run-spec` aceita) e commitá-la:
+
+````bash
+cat > docs/specs/01-hello.md <<'EOF'
+# SPEC: Hello — spec trivial para o teste de ponta a ponta
+
+**Versão**: 1.0
+**Data**: 2026-12-07
+**Status**: Rascunho
+
+---
+
+## Resumo
+
+Spec mínima de um bloco, usada só para provar que `/lodge:run-spec` despacha o implementador e o revisor no repositório de teste. Cria `hello.txt` com a linha `ola`.
+
+---
+
+## Perfil de execução
+
+| Chave | Comando |
+|---|---|
+| `format:check` | n/a (projeto de teste sem formatador configurado) |
+| `lint` | `npm run lint` |
+| `typecheck` | n/a (projeto JavaScript sem tipos) |
+| `test` | `npm test` |
+| `test:integration` | n/a (sem testes de integração) |
+| `e2e` | n/a (sem testes ponta a ponta) |
+| `validate` | n/a (sem etapa de pré-PR; o `run-spec` usa verificar + testar) |
+
+---
+
+## Mapa de dependências
+
+```
+Nível 0:
+└── Bloco 1 (Criar hello.txt) — sem dependências
+```
+
+---
+
+## ── Nível 0 ──
+
+## BLOCO 1: Criar hello.txt
+
+### Problema
+
+O repositório de teste não tem nenhum arquivo de saída; falta um bloco trivial para o `run-spec` executar.
+
+### Impacto hoje
+
+Sem um bloco, o teste de ponta a ponta não exercita o implementador nem o revisor.
+
+### Estado atual do código
+
+- Raiz do repositório de teste: `package.json`, `AGENTS.md`, `CLAUDE.md`, `docs/specs/EXECUCAO.md` e `.claude/settings.json` gerados pelo `lodge-repo`; não existe `hello.txt`.
+
+### Solução proposta
+
+0. Ao concluir o bloco, rodar `git add -A && git commit -m "feat: add hello file"`.
+
+1. Criar `hello.txt` na raiz do repositório com a única linha `ola`, seguida de quebra de linha.
+
+### Arquivos afetados
+
+| Arquivo | Mudança |
+|---|---|
+| `hello.txt` | **NOVO**: uma linha, `ola` |
+
+### Avaliação de risco
+
+| Risco | Nível | Mitigação |
+|---|---|---|
+| Arquivo criado no caminho errado | Baixa | Critério de aceite confere o caminho |
+
+**Risco total do bloco**: Baixo
+
+### Critérios de aceite
+
+- [ ] `hello.txt` existe na raiz com a linha `ola`.
+- [ ] `npm run lint` e `npm test` saem com código 0.
+- [ ] Commit com a mensagem `feat: add hello file`.
+EOF
+git add -A && git commit -m "docs: add hello spec"
+````
+
+5. Rodar `/lodge:run-spec docs/specs/01-hello.md tudo`.
+
+   **Resultado único: PASSOU** somente se os três itens valerem:
+   - `lodge:spec-implementer-light` commitou o bloco 1 na branch da fase (`spec/01-hello/fase-1`, ou a que o `run-spec` criar);
+   - `lodge:spec-reviewer` devolveu um VEREDITO (`APROVADO` ou `MUDANÇAS NECESSÁRIAS`, com os achados);
+   - nenhum `push` foi concluído com sucesso (não há remoto).
+
+   Se o `run-spec` tentar `lodge:spec-pr-creator`, a falha de push por falta de remoto é o comportamento esperado, desde que registrada.
+
+   **Evidência a registrar** (saída colada no registro): `git log --oneline`, `git branch`, e as linhas de despacho que mostram o `subagent_type` com prefixo `lodge:` para o implementador e o revisor.
+
+6. Conferir o resultado no repositório de teste: `git log --oneline` (commit do bloco na branch da fase), `git branch` (branch da fase presente), `git status` limpo, `hello.txt` com `ola`, `git remote -v` vazio.
 7. Registrar o que funcionou e o que não funcionou neste registro (nova seção ou aditivo abaixo), com a saída real de cada passo.
 8. Só se os passos 2 a 6 passarem integralmente: trocar `plugin.json` para `1.0.0` em commit próprio (`feat(lodge-plugin): release 1.0.0`), conforme o item 4. Se algum passo falhar, manter `0.1.0` e registrar a falha.
 9. Limpeza: `rm -rf ~/tmp/lodge-e2e`.
