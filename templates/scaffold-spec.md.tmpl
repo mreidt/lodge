@@ -14,6 +14,22 @@ Stack escolhida: {{stack}}
 
 ---
 
+## Perfil de execução
+
+Válido para verificar esta spec. Antes do Bloco 1, o repositório não tem manifesto, então `test` e `validate` usam checagem estrutural dos artefatos que o próprio fluxo cria.
+
+| Chave | Comando |
+|---|---|
+| `format:check` | n/a (repositório sem manifesto; o Bloco 1 cria o tooling) |
+| `lint` | n/a (repositório sem manifesto; o Bloco 1 cria o tooling) |
+| `typecheck` | n/a (repositório sem manifesto; o Bloco 1 cria o tooling) |
+| `test` | `test -f AGENTS.md && test -f docs/specs/EXECUCAO.md` |
+| `test:integration` | n/a (repositório sem manifesto; o Bloco 1 cria o tooling) |
+| `e2e` | n/a (repositório sem manifesto; o Bloco 1 cria o tooling) |
+| `validate` | `test -f AGENTS.md && test -f docs/specs/EXECUCAO.md` |
+
+---
+
 ## Mapa de dependências
 
 Nível 0 (começa agora):
@@ -51,7 +67,9 @@ Nível 0 (começa agora):
 
 1. **Estrutura mínima da stack {{stack_nome}}.** Criar o manifesto, a configuração de tipos e de lint da stack e um ponto de entrada mínimo. Ferramentas da stack, já resolvidas na escolha: {{ferramentas}}. Registre no `EXECUCAO.md` qualquer gerador usado e a versão dele.
 
-2. **Comandos de validação.** Expor os comandos das chaves `format:check`, `lint`, `typecheck`, `test` e `validate` pelo manifesto ou por alvos equivalentes. Depois, na seção `## Comandos de validação` do `AGENTS.md`, troque `pendente` pelo comando real. Chave que a stack não suporta recebe `n/a (<motivo>)`. Chave `test:integration` e `e2e` também seguem essa regra.
+2. **Comandos de validação.** Expor os comandos das chaves `format:check`, `lint`, `typecheck`, `test` e `validate` pelo manifesto ou por alvos equivalentes. Depois, na seção `## Comandos de validação` do `AGENTS.md`, troque `pendente` pelo comando real. As chaves `test:integration` e `e2e` recebem `n/a (<motivo>)` se a stack não as suporta.
+
+   Nesta spec, o `run-spec` usa o `## Perfil de execução` desta própria spec, porque o contrato do `AGENTS.md` ainda está `pendente`. As specs seguintes usam o contrato atualizado do `AGENTS.md`.
 
 3. **Teste mínimo.** Acrescentar um teste que passe, para que `test` tenha o que validar.
 

@@ -235,6 +235,9 @@ O `check.sh` não foi alterado: a checagem de marcadores do Bloco 4 já varre to
 - Verificação após a correção: `bash scripts/check.sh` passou, saída 0, `ok: 5 skills, 5 agents, 2 json`. Busca no template por `templates/` e `skills/lodge-repo` sem ocorrências.
 - Segunda rodada do revisor: a coluna `Ferramentas` foi acrescentada a `skills/lodge-repo/stacks.md` para os seis perfis, e `{{ferramentas}}` passa a copiá-la. O registro do Bloco 1 foi devolvido ao texto original; a correção ficou só nesta seção.
 
+- Terceira rodada do revisor: o template ganhou `## Perfil de execução` logo após o Resumo, porque o `run-spec` para quando `verificar` e `testar` não têm contrato nem manifesto. `format:check`, `lint`, `typecheck`, `test:integration` e `e2e` ficam `n/a (repositório sem manifesto; o Bloco 1 cria o tooling)`; `test` e `validate` usam `test -f AGENTS.md && test -f docs/specs/EXECUCAO.md`. O passo 2 da Solução proposta foi reescrito: `n/a (<motivo>)` só se a stack não suportar a chave, e a spec explica qual contrato o `run-spec` usa (o perfil desta spec agora; o `AGENTS.md` atualizado nas seguintes). A skill registra a decisão na seção do fluxo vazio.
+- Verificação após a correção: `bash scripts/check.sh` passou, saída 0, `ok: 5 skills, 5 agents, 2 json`.
+
 ### Bloqueios
 
 Nenhum.
