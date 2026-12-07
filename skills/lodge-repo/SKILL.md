@@ -19,7 +19,7 @@ Os modelos ficam em `templates/` do plugin. Cada marcador `{{nome}}` usado neles
 | `{{comandos}}` | Tabela `Chave \| Comando` com as sete chaves do contrato. |
 | `{{stack_nome}}` | Só repositório vazio: nome curto da stack escolhida, como aparece em `stacks.md` (ex.: `Astro + TypeScript + Tailwind`). |
 | `{{data}}` | Só repositório vazio: data de hoje no formato AAAA-MM-DD. |
-| `{{ferramentas}}` | Só repositório vazio: ferramentas da stack escolhida, resolvidas na escolha (manifesto, tipos, lint, testes), em texto curto. A skill copia do perfil de `stacks.md`; o plugin não é referenciado pela spec gerada. |
+| `{{ferramentas}}` | Só repositório vazio: ferramentas da stack escolhida, resolvidas na escolha (manifesto, tipos, lint, testes), em texto curto. A skill copia a coluna `Ferramentas` do perfil escolhido em `stacks.md`; o plugin não é referenciado pela spec gerada. |
 
 Arquivos de template: `AGENTS.md.tmpl`, `CLAUDE.md.tmpl`, `EXECUCAO.md.tmpl`, `scaffold-spec.md.tmpl`. Tabela de perfis de stack: `stacks.md`, nesta pasta.
 
