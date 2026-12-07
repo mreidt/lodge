@@ -31,6 +31,8 @@ As sete chaves, sempre nesta ordem: `format:check`, `lint`, `typecheck`, `test`,
    - `AGENTS.md` existe: **não sobrescreva**. Compare com `templates/AGENTS.md.tmpl`, mostre as seções e as chaves do contrato que faltam e proponha um diff. Aplique só com confirmação explícita.
    - `CLAUDE.md` existe: se não apontar para o `AGENTS.md`, proponha acrescentar a linha de `templates/CLAUDE.md.tmpl`, também só com confirmação.
    - `docs/specs/EXECUCAO.md` existe: não toque.
+   - `.claude/settings.json` existe: valide agora com `jq empty .claude/settings.json`, **antes de qualquer escrita em qualquer arquivo**. JSON inválido: pare tudo e reporte, sem escrita parcial. Se `enabledPlugins` ou `extraKnownMarketplaces` existir e não for objeto (`jq -e '(.enabledPlugins // {} | type) == "object" and (.extraKnownMarketplaces // {} | type) == "object"'`), também pare e reporte.
+   - A confirmação explícita vale para os três arquivos existentes: `AGENTS.md`, `CLAUDE.md` e `.claude/settings.json`.
 3. **Detectar stacks** pelos manifestos e lockfiles, com a mesma tabela de detecção do `run-spec` (`Cargo.toml`, `package.json`, `pyproject.toml`, `go.mod`, `Makefile`/`justfile`). Monorepos podem ter várias stacks: junte os comandos de cada uma. Nenhum manifesto encontrado: é um repositório vazio, que segue o fluxo de repositório vazio (tratado em outro bloco do plugin; avise o usuário e pare aqui).
 4. **Montar a tabela de comandos a partir do que existe de fato:**
    - `package.json`: scripts existentes, com o gerenciador indicado pelo lockfile (`pnpm-lock.yaml`, `yarn.lock`, `bun.lockb`, senão o padrão do ecossistema).
@@ -67,6 +69,6 @@ As sete chaves, sempre nesta ordem: `format:check`, `lint`, `typecheck`, `test`,
 
      Regras para `settings.json`:
      - Não existe: crie com o conteúdo acima.
-     - Existe: valide com `jq empty .claude/settings.json`. **JSON inválido: pare e reporte, sem tocar no arquivo.**
-     - Existe e válido: mescle com `jq`, preservando todas as outras chaves, gravando em arquivo temporário e só então substituindo o original. Exemplo: `jq -s '.[0] * .[1]' .claude/settings.json novo.json`. Chaves já existentes dentro de `extraKnownMarketplaces` e `enabledPlugins` também são preservadas.
+     - Existe (já validado no passo 2): gere a mescla num arquivo temporário, **sem tocar no original**, com `jq -s '.[1] * .[0]' .claude/settings.json novo.json > settings.mesclado.json`. A ordem `.[1] * .[0]` faz o valor existente prevalecer sobre o novo (por exemplo, um `enabledPlugins."lodge@lodge": false` ou um `extraKnownMarketplaces.lodge` que o usuário já tem). Mostre o diff entre o original e o mesclado e só substitua o original depois de confirmação explícita. Sem confirmação, descarte o temporário.
+     - O JSON novo não pode conter arrays, porque o `*` do `jq` substitui arrays inteiros em vez de mesclá-los.
 8. **Não commite.** Termine listando os arquivos criados ou alterados e as chaves do contrato que ficaram `pendente`.

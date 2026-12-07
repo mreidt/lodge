@@ -181,8 +181,12 @@ Nenhum.
 |---|---|
 | `bash scripts/check.sh` | passou — `ok: 5 skills, 5 agents, 2 json`, saída 0 |
 | Caso negativo: `{{zzz}}` acrescentado a `templates/CLAUDE.md.tmpl` | falhou com saída 1: `templates/CLAUDE.md.tmpl:2: marcador {{zzz}} não documentado em skills/lodge-repo/SKILL.md`; revertido, `check.sh` volta a sair com 0 |
-| Mescla de `.claude/settings.json` com `jq -s '.[0] * .[1]'` (arquivo com `permissions` e outro `enabledPlugins`) | `permissions` e o plugin `x@y` preservados; `lodge@lodge` e o marketplace acrescentados |
-| `jq empty` num `settings.json` com `{bad` | saída 5; o arquivo não é tocado (a skill para antes de qualquer escrita) |
+| Mescla de `.claude/settings.json` com `jq -s '.[0] * .[1]'` (arquivo com `permissions` e outro `enabledPlugins`) | `permissions` e o plugin `x@y` preservados; `lodge@lodge` e o marketplace acrescentados (versão inicial, substituída pela de revisão abaixo) |
+| `jq empty` num `settings.json` com `{bad` | saída 5; o arquivo não é tocado |
+| Revisão: `jq -s '.[1] * .[0]'` com `settings.json` tendo `enabledPlugins."lodge@lodge": false` e `permissions` | `false` prevalece; `permissions` preservado; marketplace acrescentado |
+| Revisão: `jq -e` de tipo em `{"enabledPlugins":[1]}` | saída 1 (não é objeto): a skill para e reporta |
+
+Cenário revisado da skill: o `settings.json` existente é validado no passo 2 (JSON válido e `enabledPlugins`/`extraKnownMarketplaces` como objetos), antes de qualquer escrita, sem escrita parcial. A mescla vai para um arquivo temporário, com o valor existente prevalecendo (`.[1] * .[0]`); o diff é mostrado e o original só é substituído após confirmação explícita, que cobre `settings.json`, `AGENTS.md` e `CLAUDE.md`. O JSON novo não pode ter arrays.
 
 ### Não verificado neste bloco
 
