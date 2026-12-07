@@ -36,6 +36,11 @@ Os arquivos temporários dos casos negativos não foram commitados.
 - A checagem de JSON usa `git ls-files --cached --others --exclude-standard` em vez de `git ls-files`, para validar também os manifestos antes do primeiro `git add`. O conjunto resultante é o mesmo de arquivos versionados após o commit.
 - `scripts/check.sh` sai com 1 quando há falhas (o resumo de falha vai para stderr).
 
+### Correção de revisão (fix)
+
+- Revisor: a spec gerada não pode depender de arquivos do plugin, que não existem no repositório do usuário. Corrigido em `templates/scaffold-spec.md.tmpl`: o passo 0 traz inline o título mínimo de `EXECUCAO.md` (`# Registro de execução`), sem apontar para `templates/EXECUCAO.md.tmpl`; a referência a `skills/lodge-repo/stacks.md` virou o marcador `{{ferramentas}}`, documentado na skill e preenchido pela skill com as ferramentas já resolvidas.
+- Verificação após a correção: `bash scripts/check.sh` passou, saída 0, `ok: 5 skills, 5 agents, 2 json`. Busca no template por `templates/` e `skills/lodge-repo` sem ocorrências.
+
 ### Bloqueios
 
 Nenhum.
@@ -226,7 +231,7 @@ O `check.sh` não foi alterado: a checagem de marcadores do Bloco 4 já varre to
 ### Desvios
 
 - O fluxo de repositório vazio gera só `AGENTS.md` e a spec de scaffold, como descreve o bloco. `CLAUDE.md`, `EXECUCAO.md` e `.claude/settings.json` não entram nesse fluxo. O passo 0 da spec de scaffold manda criar `EXECUCAO.md` a partir do modelo, se não existir.
-- O template de scaffold ganhou dois marcadores, `{{stack_nome}}` e `{{data}}`, documentados na tabela de marcadores da skill. O bloco não os previa.
+- O template de scaffold ganhou três marcadores, `{{stack_nome}}` e `{{data}}` e `{{ferramentas}}`, documentados na tabela de marcadores da skill. O bloco não os previa.
 - A descrição da skill ganhou uma frase sobre o repositório vazio.
 
 ### Bloqueios

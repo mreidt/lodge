@@ -19,6 +19,7 @@ Os modelos ficam em `templates/` do plugin. Cada marcador `{{nome}}` usado neles
 | `{{comandos}}` | Tabela `Chave \| Comando` com as sete chaves do contrato. |
 | `{{stack_nome}}` | Só repositório vazio: nome curto da stack escolhida, como aparece em `stacks.md` (ex.: `Astro + TypeScript + Tailwind`). |
 | `{{data}}` | Só repositório vazio: data de hoje no formato AAAA-MM-DD. |
+| `{{ferramentas}}` | Só repositório vazio: ferramentas da stack escolhida, resolvidas na escolha (manifesto, tipos, lint, testes), em texto curto. A skill copia do perfil de `stacks.md`; o plugin não é referenciado pela spec gerada. |
 
 Arquivos de template: `AGENTS.md.tmpl`, `CLAUDE.md.tmpl`, `EXECUCAO.md.tmpl`, `scaffold-spec.md.tmpl`. Tabela de perfis de stack: `stacks.md`, nesta pasta.
 
@@ -86,6 +87,6 @@ Usado só quando o passo 3 não encontra manifesto. Os passos 1 e 2 continuam va
    - `{{comandos}}` com as sete chaves do contrato, **todas** como `pendente`.
 
    Se `AGENTS.md` já existe, aplique a regra do passo 2: não sobrescreva e só altere com confirmação explícita.
-4. **Spec de scaffold.** Gere `docs/specs/<NN>-scaffold.md` a partir de `templates/scaffold-spec.md.tmpl`, preenchendo `{{projeto}}`, `{{stack}}`, `{{stack_nome}}` e `{{data}}`. `<NN>` é o próximo número livre em `docs/specs/`: sem nenhum `docs/specs/NN-*`, use `01`; com `01-*` existente, use `02`, e assim por diante. Crie `docs/specs/` se preciso. Nunca sobrescreva uma spec existente.
+4. **Spec de scaffold.** Gere `docs/specs/<NN>-scaffold.md` a partir de `templates/scaffold-spec.md.tmpl`, preenchendo `{{projeto}}`, `{{stack}}`, `{{stack_nome}}`, `{{ferramentas}}` e `{{data}}`. A spec gerada não pode citar arquivos do plugin: todo o conteúdo necessário vai inline. `<NN>` é o próximo número livre em `docs/specs/`: sem nenhum `docs/specs/NN-*`, use `01`; com `01-*` existente, use `02`, e assim por diante. Crie `docs/specs/` se preciso. Nunca sobrescreva uma spec existente.
 5. **Nenhum gerador.** Não rode `npm create`, `cargo init`, `uv init` nem equivalente. A skill escreve só os arquivos dos passos 3 e 4.
 6. **Termine** listando os arquivos criados ou alterados e as chaves `pendente`. Informe o caminho da spec de scaffold e peça para revisá-la com `/lodge:spec-hardener` antes de rodar `/lodge:run-spec`. Não commite.

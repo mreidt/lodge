@@ -47,9 +47,9 @@ Nível 0 (começa agora):
 
 ### Solução proposta
 
-0. Ao concluir o bloco, registrar a verificação em `docs/specs/EXECUCAO.md` (se não existir, crie-o a partir de `templates/EXECUCAO.md.tmpl`) e rodar `git add -A && git commit -m "chore: scaffold {{stack_nome}} project"`.
+0. Ao concluir o bloco, registrar a verificação em `docs/specs/EXECUCAO.md`. Se o arquivo não existir, crie-o com o título `# Registro de execução` e uma linha dizendo que cada bloco registra aqui os comandos de verificação e o resultado real. Depois rodar `git add -A && git commit -m "chore: scaffold {{stack_nome}} project"`.
 
-1. **Estrutura mínima da stack {{stack_nome}}.** Criar o manifesto, a configuração de tipos e de lint da stack e um ponto de entrada mínimo. A escolha das ferramentas segue o perfil em `skills/lodge-repo/stacks.md`. Registre no `EXECUCAO.md` qualquer gerador usado e a versão dele.
+1. **Estrutura mínima da stack {{stack_nome}}.** Criar o manifesto, a configuração de tipos e de lint da stack e um ponto de entrada mínimo. Ferramentas da stack, já resolvidas na escolha: {{ferramentas}}. Registre no `EXECUCAO.md` qualquer gerador usado e a versão dele.
 
 2. **Comandos de validação.** Expor os comandos das chaves `format:check`, `lint`, `typecheck`, `test` e `validate` pelo manifesto ou por alvos equivalentes. Depois, na seção `## Comandos de validação` do `AGENTS.md`, troque `pendente` pelo comando real. Chave que a stack não suporta recebe `n/a (<motivo>)`. Chave `test:integration` e `e2e` também seguem essa regra.
 
