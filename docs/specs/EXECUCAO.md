@@ -168,3 +168,76 @@ Nenhum.
 ### Bloqueios
 
 Nenhum.
+
+---
+
+## Bloco 4 — lodge-repo: repositório com código (spec 01-lodge-plugin)
+
+**Data**: 2026-12-07
+
+### Comandos executados
+
+| Comando | Resultado |
+|---|---|
+| `bash scripts/check.sh` | passou — `ok: 5 skills, 5 agents, 2 json`, saída 0 |
+| Caso negativo: `{{zzz}}` acrescentado a `templates/CLAUDE.md.tmpl` | falhou com saída 1: `templates/CLAUDE.md.tmpl:2: marcador {{zzz}} não documentado em skills/lodge-repo/SKILL.md`; revertido, `check.sh` volta a sair com 0 |
+| Mescla de `.claude/settings.json` com `jq -s '.[0] * .[1]'` (arquivo com `permissions` e outro `enabledPlugins`) | `permissions` e o plugin `x@y` preservados; `lodge@lodge` e o marketplace acrescentados (versão inicial, substituída pela de revisão abaixo) |
+| `jq empty` num `settings.json` com `{bad` | saída 5; o arquivo não é tocado |
+| Revisão: `jq -s '.[1] * .[0]'` com `settings.json` tendo `enabledPlugins."lodge@lodge": false` e `permissions` | `false` prevalece; `permissions` preservado; marketplace acrescentado |
+| Revisão: `jq -e` de tipo em `{"enabledPlugins":[1]}` | saída 1 (não é objeto): a skill para e reporta |
+
+Cenário revisado da skill: o `settings.json` existente é validado no passo 2 (JSON válido e `enabledPlugins`/`extraKnownMarketplaces` como objetos), antes de qualquer escrita, sem escrita parcial. A mescla vai para um arquivo temporário, com o valor existente prevalecendo (`.[1] * .[0]`); o diff é mostrado e o original só é substituído após confirmação explícita, que cobre `settings.json`, `AGENTS.md` e `CLAUDE.md`. O JSON novo não pode ter arrays.
+
+### Não verificado neste bloco
+
+- A skill `/lodge:lodge-repo` não foi invocada: o plugin ainda não está instalado. Os critérios sobre `package.json` (três chaves propostas, demais `pendente`) e `AGENTS.md` existente (nada escrito sem confirmação) estão descritos nas instruções da skill, mas só o teste ponta a ponta do Bloco 6 os exercita.
+- As chaves `extraKnownMarketplaces` e `enabledPlugins` seguem a spec; a conferência na documentação de settings fica a cargo da skill em tempo de execução e do Bloco 6.
+
+### Desvios
+
+Nenhum. O fluxo de repositório vazio (sem manifesto) apenas avisa e para, até o Bloco 5.
+
+### Bloqueios
+
+Nenhum.
+
+---
+
+## Bloco 5 — lodge-repo: repositório vazio e perfis de stack (spec 01-lodge-plugin)
+
+**Data**: 2026-12-07
+
+### Comandos executados
+
+| Comando | Resultado |
+|---|---|
+| `bash scripts/check.sh` | passou — `ok: 5 skills, 5 agents, 2 json`, saída 0 |
+| Caso negativo: `{{zzz}}` acrescentado a `templates/scaffold-spec.md.tmpl` | falhou com saída 1: `templates/scaffold-spec.md.tmpl:90: marcador {{zzz}} não documentado em skills/lodge-repo/SKILL.md`; revertido, `check.sh` volta a sair com 0 |
+| Busca por termos proibidos (`npm run`, `npm test`, `.nvmrc`, `watson`, `corvus`, `ownerId`, `apps/api`, `v2/`, `*Cents`) em `skills/lodge-repo/` | sem ocorrências |
+| Busca por `[TODO` em `skills/lodge-repo/` | sem ocorrências |
+
+O `check.sh` não foi alterado: a checagem de marcadores do Bloco 4 já varre todo `templates/*.tmpl`, então `scaffold-spec.md.tmpl` entra sem mudança de script. O caso negativo acima comprova a cobertura.
+
+### Não verificado neste bloco
+
+- A skill `/lodge:lodge-repo` não foi invocada num diretório vazio: o plugin ainda não está instalado. O critério "pedir uma landing page leva à sugestão Astro" depende da execução da skill e fica para a verificação manual da Fase 3 e para o Bloco 6.
+- O `AGENTS.md` gerado com as sete chaves `pendente` e o `docs/specs/01-scaffold.md` gerado não foram produzidos por execução real; os modelos e as instruções foram conferidos por leitura.
+
+### Desvios
+
+- O fluxo de repositório vazio gera só `AGENTS.md` e a spec de scaffold, como descreve o bloco. `CLAUDE.md`, `EXECUCAO.md` e `.claude/settings.json` não entram nesse fluxo. O passo 0 da spec de scaffold manda criar `EXECUCAO.md` com o título `# Registro de execução`, se não existir.
+- O template de scaffold ganhou três marcadores, `{{stack_nome}}` e `{{data}}` e `{{ferramentas}}`, documentados na tabela de marcadores da skill. O bloco não os previa.
+- A descrição da skill ganhou uma frase sobre o repositório vazio.
+
+### Correção de revisão (fix)
+
+- Revisor: a spec gerada não pode depender de arquivos do plugin, que não existem no repositório do usuário. Corrigido em `templates/scaffold-spec.md.tmpl`: o passo 0 traz inline o título mínimo de `EXECUCAO.md` (`# Registro de execução`), sem apontar para `templates/EXECUCAO.md.tmpl`; a referência a `skills/lodge-repo/stacks.md` virou o marcador `{{ferramentas}}`, documentado na skill e preenchido pela skill com as ferramentas já resolvidas.
+- Verificação após a correção: `bash scripts/check.sh` passou, saída 0, `ok: 5 skills, 5 agents, 2 json`. Busca no template por `templates/` e `skills/lodge-repo` sem ocorrências.
+- Segunda rodada do revisor: a coluna `Ferramentas` foi acrescentada a `skills/lodge-repo/stacks.md` para os seis perfis, e `{{ferramentas}}` passa a copiá-la. O registro do Bloco 1 foi devolvido ao texto original; a correção ficou só nesta seção.
+
+- Terceira rodada do revisor: o template ganhou `## Perfil de execução` logo após o Resumo, porque o `run-spec` para quando `verificar` e `testar` não têm contrato nem manifesto. `format:check`, `lint`, `typecheck`, `test:integration` e `e2e` ficam `n/a (repositório sem manifesto; o Bloco 1 cria o tooling)`; `test` e `validate` usam `test -f AGENTS.md && test -f docs/specs/EXECUCAO.md`. O passo 2 da Solução proposta foi reescrito: `n/a (<motivo>)` só se a stack não suportar a chave, e a spec explica qual contrato o `run-spec` usa (o perfil desta spec agora; o `AGENTS.md` atualizado nas seguintes). A skill registra a decisão na seção do fluxo vazio.
+- Verificação após a correção: `bash scripts/check.sh` passou, saída 0, `ok: 5 skills, 5 agents, 2 json`.
+
+### Bloqueios
+
+Nenhum.
