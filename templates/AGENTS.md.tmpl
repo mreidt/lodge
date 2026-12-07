@@ -1,0 +1,34 @@
+# AGENTS.md — convenções do {{projeto}}
+
+Este arquivo define as convenções do repositório para agentes e humanos. Leia antes de alterar qualquer arquivo.
+
+## Stack e estrutura
+
+{{stack}}
+
+## Idioma
+
+- Código, identificadores e comentários técnicos em inglês.
+- Documentação em pt-BR.
+- UI e mensagens ao usuário final em {{idioma_ui}}.
+
+## Regras de domínio
+
+<!-- Liste aqui as regras que nenhum agente pode violar: unidades (moeda, datas, fusos), isolamento de dados entre clientes ou usuários, invariantes de negócio, áreas sensíveis. Uma regra por linha, verificável. -->
+
+## Fluxo de specs
+
+- Specs em `docs/specs/<NN-slug>.md`; progresso em `docs/specs/EXECUCAO.md`.
+- Geração com `/lodge:spec-generator`, revisão com `/lodge:spec-hardener`, execução com `/lodge:run-spec`.
+- Branches `spec/<NN-slug>/fase-N`, com PRs empilhados por fase.
+
+## Commits
+
+- Conventional Commits, um commit por bloco.
+- Sem trailer `Co-Authored-By` de IA.
+
+## Comandos de validação
+
+{{comandos}}
+
+A interface é o código de saída: 0 passa, diferente de 0 falha. `n/a (<motivo>)` pula a chave. `pendente` significa que o comando ainda não existe.

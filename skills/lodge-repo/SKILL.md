@@ -1,0 +1,72 @@
+---
+name: lodge-repo
+description: "Prepara um repositório para o fluxo do Lodge: detecta as stacks pelos manifestos, monta o contrato de comandos de validação a partir do que existe de fato e gera AGENTS.md, CLAUDE.md, docs/specs/EXECUCAO.md e .claude/settings.json. Nunca sobrescreve arquivo existente sem confirmação. Gatilhos: preparar repositório, configurar lodge, bootstrap do AGENTS.md, lodge-repo, iniciar fluxo de specs."
+---
+
+# lodge-repo
+
+Prepara o repositório atual para o fluxo `spec-generator` → `spec-hardener` → `run-spec`. Esta skill escreve arquivos, mas **nunca commita**.
+
+## Templates e marcadores
+
+Os modelos ficam em `templates/` do plugin. Cada marcador `{{nome}}` usado neles é preenchido assim:
+
+| Marcador | Valor |
+|---|---|
+| `{{projeto}}` | Nome do projeto (padrão: nome da pasta da raiz do repositório). |
+| `{{stack}}` | Descrição curta das stacks detectadas e da estrutura de pastas observada. |
+| `{{idioma_ui}}` | Idioma da UI e das mensagens ao usuário final (padrão: pt-BR). |
+| `{{comandos}}` | Tabela `Chave \| Comando` com as sete chaves do contrato. |
+
+Arquivos de template: `AGENTS.md.tmpl`, `CLAUDE.md.tmpl`, `EXECUCAO.md.tmpl`.
+
+## Contrato de comandos
+
+As sete chaves, sempre nesta ordem: `format:check`, `lint`, `typecheck`, `test`, `test:integration`, `e2e`, `validate`. A interface é o código de saída (0 passa). Valores possíveis: o comando, `n/a (<motivo>)` ou `pendente`.
+
+## Fluxo
+
+1. **Raiz do repositório.** Rode `git rev-parse --show-toplevel`. Fora de um repositório git, pare e sugira `git init`. Trabalhe sempre a partir dessa raiz.
+2. **Arquivos existentes.**
+   - `AGENTS.md` existe: **não sobrescreva**. Compare com `templates/AGENTS.md.tmpl`, mostre as seções e as chaves do contrato que faltam e proponha um diff. Aplique só com confirmação explícita.
+   - `CLAUDE.md` existe: se não apontar para o `AGENTS.md`, proponha acrescentar a linha de `templates/CLAUDE.md.tmpl`, também só com confirmação.
+   - `docs/specs/EXECUCAO.md` existe: não toque.
+3. **Detectar stacks** pelos manifestos e lockfiles, com a mesma tabela de detecção do `run-spec` (`Cargo.toml`, `package.json`, `pyproject.toml`, `go.mod`, `Makefile`/`justfile`). Monorepos podem ter várias stacks: junte os comandos de cada uma. Nenhum manifesto encontrado: é um repositório vazio, que segue o fluxo de repositório vazio (tratado em outro bloco do plugin; avise o usuário e pare aqui).
+4. **Montar a tabela de comandos a partir do que existe de fato:**
+   - `package.json`: scripts existentes, com o gerenciador indicado pelo lockfile (`pnpm-lock.yaml`, `yarn.lock`, `bun.lockb`, senão o padrão do ecossistema).
+   - `Makefile`/`justfile`: alvos existentes.
+   - `pyproject.toml`, `Cargo.toml`, `go.mod`: ferramentas realmente configuradas.
+   - Comando que não existe vira `pendente`. **Nunca invente um comando.**
+   - Linguagem em que o build já checa tipos: `typecheck` recebe `n/a (coberto pelo build)`.
+5. **Presets de referência** (para conferir o que foi detectado, não para preencher às cegas):
+
+   | Stack | format:check | lint | typecheck | test |
+   |---|---|---|---|---|
+   | TS/Node | script `format:check` | script `lint` | script `typecheck` | script `test` |
+   | Python | `ruff format --check` se configurado | `ruff check` se configurado | `mypy` se configurado | `pytest` |
+   | Rust | `cargo fmt --check` | `cargo clippy --all-targets -- -D warnings` | n/a (coberto pelo build) | `cargo test` |
+   | Go | `gofmt -l .` (falha se listar algo) | `go vet ./...` | n/a (coberto pelo build) | `go test ./...` |
+
+   Um preset só entra na tabela se o projeto realmente o suporta (ferramenta configurada ou script existente). Divergência entre preset e detecção: prevalece o que existe no projeto; cite a divergência ao usuário.
+6. **Perguntar só o que faltar, em uma única rodada**: nome do projeto (padrão: nome da pasta), idioma da UI (padrão: pt-BR) e correções na tabela de comandos. Mostre a tabela proposta junto.
+7. **Gerar** (só o que não existe, ou o que o usuário confirmou alterar):
+   - `AGENTS.md` a partir do template, preenchendo os marcadores. Mantenha o comentário HTML de `## Regras de domínio`.
+   - `CLAUDE.md` e `docs/specs/EXECUCAO.md` a partir dos templates, se não existirem (crie `docs/specs/` se preciso).
+   - `.claude/settings.json` com o marketplace e o plugin:
+
+     ```json
+     {
+       "extraKnownMarketplaces": {
+         "lodge": { "source": { "source": "github", "repo": "mreidt/lodge" } }
+       },
+       "enabledPlugins": { "lodge@lodge": true }
+     }
+     ```
+
+     Antes de gravar, confira as chaves na documentação de settings do Claude Code (`extraKnownMarketplaces` e `enabledPlugins`); se a documentação divergir, use a da documentação e avise o usuário.
+
+     Regras para `settings.json`:
+     - Não existe: crie com o conteúdo acima.
+     - Existe: valide com `jq empty .claude/settings.json`. **JSON inválido: pare e reporte, sem tocar no arquivo.**
+     - Existe e válido: mescle com `jq`, preservando todas as outras chaves, gravando em arquivo temporário e só então substituindo o original. Exemplo: `jq -s '.[0] * .[1]' .claude/settings.json novo.json`. Chaves já existentes dentro de `extraKnownMarketplaces` e `enabledPlugins` também são preservadas.
+8. **Não commite.** Termine listando os arquivos criados ou alterados e as chaves do contrato que ficaram `pendente`.

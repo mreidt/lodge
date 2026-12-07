@@ -95,6 +95,20 @@ scan 'npm run|npm test|\.nvmrc' "termo específico de projeto proibido (npm/.nvm
 scan 'watson|corvus|ownerId|apps/api|v2/' "termo específico de projeto proibido" i agents skills
 scan '\b[a-z]+Cents\b' "termo específico de projeto proibido (*Cents)" s agents skills
 
+# 5. Todo marcador {{nome}} dos templates está documentado na skill lodge-repo.
+if [ -d templates ]; then
+  while IFS= read -r line; do
+    [ -z "$line" ] && continue
+    file="${line%%:*}"
+    rest="${line#*:}"
+    lineno="${rest%%:*}"
+    marker="${rest#*:}"
+    if ! grep -qF -- "$marker" skills/lodge-repo/SKILL.md 2>/dev/null; then
+      fail "$file:$lineno" "marcador $marker não documentado em skills/lodge-repo/SKILL.md"
+    fi
+  done < <(grep -rnoE --include='*.tmpl' '\{\{[a-z_]+\}\}' templates 2>/dev/null || true)
+fi
+
 if [ "$failures" -gt 0 ]; then
   echo "falhou: $failures problema(s) em $skill_count skills, $agent_count agents, $json_count json" >&2
   exit 1

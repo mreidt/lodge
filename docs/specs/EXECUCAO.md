@@ -168,3 +168,31 @@ Nenhum.
 ### Bloqueios
 
 Nenhum.
+
+---
+
+## Bloco 4 — lodge-repo: repositório com código (spec 01-lodge-plugin)
+
+**Data**: 2026-12-07
+
+### Comandos executados
+
+| Comando | Resultado |
+|---|---|
+| `bash scripts/check.sh` | passou — `ok: 5 skills, 5 agents, 2 json`, saída 0 |
+| Caso negativo: `{{zzz}}` acrescentado a `templates/CLAUDE.md.tmpl` | falhou com saída 1: `templates/CLAUDE.md.tmpl:2: marcador {{zzz}} não documentado em skills/lodge-repo/SKILL.md`; revertido, `check.sh` volta a sair com 0 |
+| Mescla de `.claude/settings.json` com `jq -s '.[0] * .[1]'` (arquivo com `permissions` e outro `enabledPlugins`) | `permissions` e o plugin `x@y` preservados; `lodge@lodge` e o marketplace acrescentados |
+| `jq empty` num `settings.json` com `{bad` | saída 5; o arquivo não é tocado (a skill para antes de qualquer escrita) |
+
+### Não verificado neste bloco
+
+- A skill `/lodge:lodge-repo` não foi invocada: o plugin ainda não está instalado. Os critérios sobre `package.json` (três chaves propostas, demais `pendente`) e `AGENTS.md` existente (nada escrito sem confirmação) estão descritos nas instruções da skill, mas só o teste ponta a ponta do Bloco 6 os exercita.
+- As chaves `extraKnownMarketplaces` e `enabledPlugins` seguem a spec; a conferência na documentação de settings fica a cargo da skill em tempo de execução e do Bloco 6.
+
+### Desvios
+
+Nenhum. O fluxo de repositório vazio (sem manifesto) apenas avisa e para, até o Bloco 5.
+
+### Bloqueios
+
+Nenhum.
