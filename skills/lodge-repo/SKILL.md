@@ -1,6 +1,6 @@
 ---
 name: lodge-repo
-description: "Prepara um repositório para o fluxo do Lodge: detecta as stacks pelos manifestos, monta o contrato de comandos de validação a partir do que existe de fato e gera AGENTS.md, CLAUDE.md, docs/specs/EXECUCAO.md e .claude/settings.json. Nunca sobrescreve arquivo existente sem confirmação. Gatilhos: preparar repositório, configurar lodge, bootstrap do AGENTS.md, lodge-repo, iniciar fluxo de specs."
+description: "Prepara um repositório para o fluxo do Lodge: detecta as stacks pelos manifestos, monta o contrato de comandos de validação a partir do que existe de fato e gera AGENTS.md, CLAUDE.md, docs/specs/EXECUCAO.md e .claude/settings.json. Em repositório vazio, sugere a stack pelo objetivo do projeto e gera uma spec de scaffold. Nunca sobrescreve arquivo existente sem confirmação. Gatilhos: preparar repositório, configurar lodge, bootstrap do AGENTS.md, lodge-repo, iniciar fluxo de specs."
 ---
 
 # lodge-repo
@@ -14,11 +14,13 @@ Os modelos ficam em `templates/` do plugin. Cada marcador `{{nome}}` usado neles
 | Marcador | Valor |
 |---|---|
 | `{{projeto}}` | Nome do projeto (padrão: nome da pasta da raiz do repositório). |
-| `{{stack}}` | Descrição curta das stacks detectadas e da estrutura de pastas observada. |
+| `{{stack}}` | Repositório com código: descrição curta das stacks detectadas e da estrutura de pastas observada. Repositório vazio: a stack escolhida e o motivo em uma linha. |
 | `{{idioma_ui}}` | Idioma da UI e das mensagens ao usuário final (padrão: pt-BR). |
 | `{{comandos}}` | Tabela `Chave \| Comando` com as sete chaves do contrato. |
+| `{{stack_nome}}` | Só repositório vazio: nome curto da stack escolhida, como aparece em `stacks.md` (ex.: `Astro + TypeScript + Tailwind`). |
+| `{{data}}` | Só repositório vazio: data de hoje no formato AAAA-MM-DD. |
 
-Arquivos de template: `AGENTS.md.tmpl`, `CLAUDE.md.tmpl`, `EXECUCAO.md.tmpl`.
+Arquivos de template: `AGENTS.md.tmpl`, `CLAUDE.md.tmpl`, `EXECUCAO.md.tmpl`, `scaffold-spec.md.tmpl`. Tabela de perfis de stack: `stacks.md`, nesta pasta.
 
 ## Contrato de comandos
 
@@ -33,7 +35,7 @@ As sete chaves, sempre nesta ordem: `format:check`, `lint`, `typecheck`, `test`,
    - `docs/specs/EXECUCAO.md` existe: não toque.
    - `.claude/settings.json` existe: valide agora com `jq empty .claude/settings.json`, **antes de qualquer escrita em qualquer arquivo**. JSON inválido: pare tudo e reporte, sem escrita parcial. Se `enabledPlugins` ou `extraKnownMarketplaces` existir e não for objeto (`jq -e '(.enabledPlugins // {} | type) == "object" and (.extraKnownMarketplaces // {} | type) == "object"'`), também pare e reporte.
    - A confirmação explícita vale para os três arquivos existentes: `AGENTS.md`, `CLAUDE.md` e `.claude/settings.json`.
-3. **Detectar stacks** pelos manifestos e lockfiles, com a mesma tabela de detecção do `run-spec` (`Cargo.toml`, `package.json`, `pyproject.toml`, `go.mod`, `Makefile`/`justfile`). Monorepos podem ter várias stacks: junte os comandos de cada uma. Nenhum manifesto encontrado: é um repositório vazio, que segue o fluxo de repositório vazio (tratado em outro bloco do plugin; avise o usuário e pare aqui).
+3. **Detectar stacks** pelos manifestos e lockfiles, com a mesma tabela de detecção do `run-spec` (`Cargo.toml`, `package.json`, `pyproject.toml`, `go.mod`, `Makefile`/`justfile`). Monorepos podem ter várias stacks: junte os comandos de cada uma. Nenhum manifesto encontrado: é um repositório vazio. Não siga os passos 4 a 7 deste fluxo; siga a seção **Fluxo de repositório vazio** abaixo.
 4. **Montar a tabela de comandos a partir do que existe de fato:**
    - `package.json`: scripts existentes, com o gerenciador indicado pelo lockfile (`pnpm-lock.yaml`, `yarn.lock`, `bun.lockb`, senão o padrão do ecossistema).
    - `Makefile`/`justfile`: alvos existentes.
@@ -72,3 +74,18 @@ As sete chaves, sempre nesta ordem: `format:check`, `lint`, `typecheck`, `test`,
      - Existe (já validado no passo 2): gere a mescla num arquivo temporário, **sem tocar no original**, com `jq -s '.[1] * .[0]' .claude/settings.json novo.json > settings.mesclado.json`. A ordem `.[1] * .[0]` faz o valor existente prevalecer sobre o novo (por exemplo, um `enabledPlugins."lodge@lodge": false` ou um `extraKnownMarketplaces.lodge` que o usuário já tem). Mostre o diff entre o original e o mesclado e só substitua o original depois de confirmação explícita. Sem confirmação, descarte o temporário.
      - O JSON novo não pode conter arrays, porque o `*` do `jq` substitui arrays inteiros em vez de mesclá-los.
 8. **Não commite.** Termine listando os arquivos criados ou alterados e as chaves do contrato que ficaram `pendente`.
+
+## Fluxo de repositório vazio
+
+Usado só quando o passo 3 não encontra manifesto. Os passos 1 e 2 continuam valendo (raiz do git e arquivos existentes). Nenhum passo deste fluxo cria tooling.
+
+1. **Objetivo.** Pergunte, em texto livre, o que vai ser o projeto. Nome do projeto (padrão: nome da pasta) e idioma da UI (padrão: pt-BR) seguem o passo 6 do fluxo de código: pergunte-os na mesma rodada só se o usuário quiser outros valores.
+2. **Perfil e stack.** Mapeie o objetivo para um perfil da tabela de `stacks.md`. Proponha a stack padrão, o motivo em uma linha e as alternativas. Aceite outra stack digitada pelo usuário. Objetivo que não bate com nenhum perfil: pergunte a stack diretamente. Não avance sem a stack confirmada.
+3. **AGENTS.md.** Gere a partir de `templates/AGENTS.md.tmpl`:
+   - `{{stack}}` com a stack escolhida e o motivo;
+   - `{{comandos}}` com as sete chaves do contrato, **todas** como `pendente`.
+
+   Se `AGENTS.md` já existe, aplique a regra do passo 2: não sobrescreva e só altere com confirmação explícita.
+4. **Spec de scaffold.** Gere `docs/specs/<NN>-scaffold.md` a partir de `templates/scaffold-spec.md.tmpl`, preenchendo `{{projeto}}`, `{{stack}}`, `{{stack_nome}}` e `{{data}}`. `<NN>` é o próximo número livre em `docs/specs/`: sem nenhum `docs/specs/NN-*`, use `01`; com `01-*` existente, use `02`, e assim por diante. Crie `docs/specs/` se preciso. Nunca sobrescreva uma spec existente.
+5. **Nenhum gerador.** Não rode `npm create`, `cargo init`, `uv init` nem equivalente. A skill escreve só os arquivos dos passos 3 e 4.
+6. **Termine** listando os arquivos criados ou alterados e as chaves `pendente`. Informe o caminho da spec de scaffold e peça para revisá-la com `/lodge:spec-hardener` antes de rodar `/lodge:run-spec`. Não commite.

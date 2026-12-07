@@ -200,3 +200,35 @@ Nenhum. O fluxo de repositório vazio (sem manifesto) apenas avisa e para, até 
 ### Bloqueios
 
 Nenhum.
+
+---
+
+## Bloco 5 — lodge-repo: repositório vazio e perfis de stack (spec 01-lodge-plugin)
+
+**Data**: 2026-12-07
+
+### Comandos executados
+
+| Comando | Resultado |
+|---|---|
+| `bash scripts/check.sh` | passou — `ok: 5 skills, 5 agents, 2 json`, saída 0 |
+| Caso negativo: `{{zzz}}` acrescentado a `templates/scaffold-spec.md.tmpl` | falhou com saída 1: `templates/scaffold-spec.md.tmpl:90: marcador {{zzz}} não documentado em skills/lodge-repo/SKILL.md`; revertido, `check.sh` volta a sair com 0 |
+| Busca por termos proibidos (`npm run`, `npm test`, `.nvmrc`, `watson`, `corvus`, `ownerId`, `apps/api`, `v2/`, `*Cents`) em `skills/lodge-repo/` | sem ocorrências |
+| Busca por `[TODO` em `skills/lodge-repo/` | sem ocorrências |
+
+O `check.sh` não foi alterado: a checagem de marcadores do Bloco 4 já varre todo `templates/*.tmpl`, então `scaffold-spec.md.tmpl` entra sem mudança de script. O caso negativo acima comprova a cobertura.
+
+### Não verificado neste bloco
+
+- A skill `/lodge:lodge-repo` não foi invocada num diretório vazio: o plugin ainda não está instalado. O critério "pedir uma landing page leva à sugestão Astro" depende da execução da skill e fica para a verificação manual da Fase 3 e para o Bloco 6.
+- O `AGENTS.md` gerado com as sete chaves `pendente` e o `docs/specs/01-scaffold.md` gerado não foram produzidos por execução real; os modelos e as instruções foram conferidos por leitura.
+
+### Desvios
+
+- O fluxo de repositório vazio gera só `AGENTS.md` e a spec de scaffold, como descreve o bloco. `CLAUDE.md`, `EXECUCAO.md` e `.claude/settings.json` não entram nesse fluxo. O passo 0 da spec de scaffold manda criar `EXECUCAO.md` a partir do modelo, se não existir.
+- O template de scaffold ganhou dois marcadores, `{{stack_nome}}` e `{{data}}`, documentados na tabela de marcadores da skill. O bloco não os previa.
+- A descrição da skill ganhou uma frase sobre o repositório vazio.
+
+### Bloqueios
+
+Nenhum.

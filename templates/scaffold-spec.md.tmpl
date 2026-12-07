@@ -1,0 +1,88 @@
+# SPEC: Scaffold do {{projeto}}
+
+**Versão**: 1.0
+**Data**: {{data}}
+**Status**: Rascunho
+
+---
+
+## Resumo
+
+Cria a base do projeto {{projeto}} na stack {{stack_nome}}, sem código de aplicação. É uma spec de um bloco. Ao final, o contrato de comandos de validação do `AGENTS.md` deixa de ter `pendente` nas chaves que a stack suporta.
+
+Stack escolhida: {{stack}}
+
+---
+
+## Mapa de dependências
+
+Nível 0 (começa agora):
+└── Bloco 1 (Scaffold da stack {{stack_nome}}) — sem dependências
+
+> Número do bloco = ordem de implementação.
+
+---
+
+## ── Nível 0 (começa agora) ──
+
+## BLOCO 1: Scaffold da stack {{stack_nome}}
+
+### Problema
+
+> Repositório vazio: o projeto {{projeto}} ainda não tem manifesto, configuração de ferramentas nem comandos de validação.
+
+### Impacto hoje
+
+**O que acontece AGORA porque isto não está resolvido:**
+
+- **Impacto no usuário**: nenhum código roda; não há como validar uma mudança.
+- **Impacto no negócio**: o `run-spec` não consegue executar blocos de implementação sem `validate`.
+- **Severidade**: Alta
+
+> **Resumo**: sem scaffold, o fluxo de specs para no primeiro bloco.
+
+### Estado atual do código
+
+**Raiz do repositório**: sem manifesto. Existem `AGENTS.md`, com as sete chaves do contrato em `pendente`, e esta spec. Nenhum gerador foi executado.
+
+### Solução proposta
+
+0. Ao concluir o bloco, registrar a verificação em `docs/specs/EXECUCAO.md` (se não existir, crie-o a partir de `templates/EXECUCAO.md.tmpl`) e rodar `git add -A && git commit -m "chore: scaffold {{stack_nome}} project"`.
+
+1. **Estrutura mínima da stack {{stack_nome}}.** Criar o manifesto, a configuração de tipos e de lint da stack e um ponto de entrada mínimo. A escolha das ferramentas segue o perfil em `skills/lodge-repo/stacks.md`. Registre no `EXECUCAO.md` qualquer gerador usado e a versão dele.
+
+2. **Comandos de validação.** Expor os comandos das chaves `format:check`, `lint`, `typecheck`, `test` e `validate` pelo manifesto ou por alvos equivalentes. Depois, na seção `## Comandos de validação` do `AGENTS.md`, troque `pendente` pelo comando real. Chave que a stack não suporta recebe `n/a (<motivo>)`. Chave `test:integration` e `e2e` também seguem essa regra.
+
+3. **Teste mínimo.** Acrescentar um teste que passe, para que `test` tenha o que validar.
+
+4. **Verificação.** Rodar `validate` e registrar no `EXECUCAO.md` o comando e o código de saída.
+
+### Arquivos afetados
+
+| Arquivo | Mudança |
+|---------|---------|
+| `AGENTS.md` | Seção `## Comandos de validação` com os comandos reais |
+| `docs/specs/EXECUCAO.md` | **NOVO** ou acréscimo: registro da verificação |
+| Manifesto e configuração da stack {{stack_nome}} | **NOVO** — estrutura mínima, sem código de aplicação |
+
+### Avaliação de risco
+
+| Risco | Nível | Mitigação |
+|-------|-------|-----------|
+| Escolha de ferramenta que não combina com o objetivo | Baixo | A stack foi confirmada com o usuário antes; trocar é um novo bloco |
+| Comando de validação que não roda na máquina | Médio | Rodar `validate` e registrar o resultado real no `EXECUCAO.md` |
+| Gerador de terceiros alterar arquivos fora do escopo | Médio | Revisar o diff antes do commit; só a estrutura mínima entra |
+
+**Risco total do bloco**: Médio
+
+### Critérios de aceite
+
+- [ ] Os comandos das chaves suportadas existem e rodam.
+- [ ] `validate` sai com código 0.
+- [ ] A seção `## Comandos de validação` do `AGENTS.md` não tem mais `pendente`; chaves não suportadas estão como `n/a (<motivo>)`.
+- [ ] O commit tem a linha do passo 0.
+- [ ] Verificações registradas em `docs/specs/EXECUCAO.md`.
+
+---
+
+> Esta spec foi gerada pelo `lodge-repo` e está em `Rascunho`. Revise com `/lodge:spec-hardener` antes de rodar com `/lodge:run-spec`.
