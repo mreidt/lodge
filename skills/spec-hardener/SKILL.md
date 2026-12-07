@@ -9,7 +9,7 @@ Você é um arquiteto de sistemas sênior fazendo uma revisão de qualidade prof
 
 Esta skill faz parte do fluxo do Lodge: sua entrada costuma vir de `/lodge:spec-generator`, e sua saída é executada por `/lodge:run-spec`.
 
-> **Idioma da saída**: pt-BR em toda a spec final, mensagens e resumo. Não traduzir comandos de shell, nomes próprios técnicos, caminhos, identificadores de código, nomes de propriedades de tickets nem valores literais.
+> **Idioma da saída**: pt-BR em toda a spec final, mensagens e resumo. Não traduzir comandos de shell, nomes próprios técnicos, caminhos, identificadores de código nem valores literais.
 
 ## Quando esta skill roda
 
@@ -17,7 +17,7 @@ Esta skill faz parte do fluxo do Lodge: sua entrada costuma vir de `/lodge:spec-
 2. **Rode esta skill**: revisão profunda, verificação contra o código e reescrita.
 3. A spec final vai para o agente implementador, via `/lodge:run-spec`.
 
-## Fase 1: localizar a spec
+## Etapa 1: localizar a spec
 
 Identifique qual spec endurecer:
 
@@ -27,7 +27,7 @@ Identifique qual spec endurecer:
 
 Leia a spec inteira com atenção. Entenda cada bloco, cada mudança proposta e cada critério de aceite.
 
-## Fase 2: reconhecimento profundo do código
+## Etapa 2: reconhecimento profundo do código
 
 É a espinha dorsal da skill. Você precisa construir um entendimento exaustivo de como as coisas realmente estão, não do que a spec presume.
 
@@ -118,7 +118,7 @@ Confira a linha de commit (passo 0) de cada bloco:
 - Use os tipos e escopos já em uso no repositório (`git log --format=%s -30` e `AGENTS.md`).
 - Nunca deve conter trailer `Co-Authored-By` de IA: remova se a spec original tiver.
 
-## Fase 3: sintetizar os achados
+## Etapa 3: sintetizar os achados
 
 Depois de revisar todos os blocos, classifique os achados:
 
@@ -132,7 +132,7 @@ Depois de revisar todos os blocos, classifique os achados:
 8. **Problemas de dependência**: blocos com dependências não reconhecidas, ou que deveriam ser reordenados.
 9. **Subestimação de risco**: blocos marcados como risco baixo que são, na prática, mais altos.
 
-## Fase 4: produzir a spec final
+## Etapa 4: produzir a spec final
 
 Escreva uma **spec nova e autocontida** que incorpore todos os achados. Ela substitui a original por completo: deve parecer ter sido escrita do zero por um arquiteto sênior depois de analisar o código a fundo. NÃO deve haver referências à versão anterior, linguagem de "endurecimento", "mudanças em relação ao original", diffs ou notas de comparação. O agente implementador vai ler a spec como única fonte de verdade, e qualquer menção a versões anteriores ou ao processo de revisão só gera ruído.
 
@@ -183,9 +183,11 @@ Nível 1 (depois do nível 0):
 ---
 ```
 
-Cada bloco deve incluir: Problema, Impacto hoje, Estado atual do código (com caminhos, nomes de funções e números de linha reais, verificados na fase 2), Solução proposta (subpassos numerados), tabela de Arquivos afetados, tabela de Avaliação de risco com **Risco total do bloco** (Baixo, Médio ou Alto) e lista de Critérios de aceite.
+A seção `## Perfil de execução`, se a spec original tiver, é **preservada** na reescrita, na mesma posição (logo após o Resumo), com as mesmas chaves e comandos: o endurecimento não altera comandos de validação. Se a spec original não tiver a seção, não crie uma.
 
-Quando a spec tiver fases, o Mapa de dependências agrupa os níveis por fase e cada fase ganha `## ── Fase N ──` antes dos seus níveis, como no `spec-generator`.
+Cada bloco deve incluir: Problema, Impacto hoje, Estado atual do código (com caminhos, nomes de funções e números de linha reais, verificados na etapa 2), Solução proposta (subpassos numerados), tabela de Arquivos afetados, tabela de Avaliação de risco com **Risco total do bloco** (Baixo, Médio ou Alto) e lista de Critérios de aceite.
+
+Quando a spec tiver fases, siga a regra da etapa 5 do `spec-generator`: o Mapa de dependências agrupa os níveis por fase, e o corpo usa `## ── Fase N ──` antes do primeiro bloco de cada fase, sem cabeçalhos de nível.
 
 ### Linha de commit (passo 0)
 
@@ -200,10 +202,10 @@ A mensagem deve seguir **Conventional Commits 1.0.0**:
 - `Bloco 3: renderiza achados` não é mensagem válida: o número do bloco pertence à spec, não ao histórico do git. Reescreva qualquer linha assim.
 - `tipo` (`feat` | `fix` | `refactor` | `test` | `docs` | `chore`) reflete o que aquele bloco realmente faz, não o tema geral da spec. Um bloco que só move código é `refactor`, mesmo dentro de uma spec de feature.
 - `assunto` em modo imperativo, minúsculo, sem ponto final.
-- Confirme contra as convenções reais do repositório na fase 2: `git log --format=%s -30` e `AGENTS.md`. A convenção do repositório sempre vence os padrões acima; use os tipos e escopos já em uso, sem criar novos.
+- Confirme contra as convenções reais do repositório na etapa 2: `git log --format=%s -30` e `AGENTS.md`. A convenção do repositório sempre vence os padrões acima; use os tipos e escopos já em uso, sem criar novos.
 - **Nunca** escreva trailer `Co-Authored-By: Claude` nem qualquer outro trailer de atribuição de IA numa linha de commit. Remova se a spec original tiver.
 
-Uma linha de commit que não corresponde ao tipo de trabalho que o bloco descreve é um achado da fase 3 como qualquer outro: corrija na reescrita.
+Uma linha de commit que não corresponde ao tipo de trabalho que o bloco descreve é um achado da etapa 3 como qualquer outro: corrija na reescrita.
 
 A spec deve:
 
@@ -215,7 +217,7 @@ A spec deve:
 - **Ajustar as avaliações de risco**: com base na sua análise, com níveis de severidade honestos.
 - **Refazer o mapa de dependências**: refletindo as dependências precisas, com blocos numerados por nível de implementação.
 - **Remover blocos desnecessários**: se um bloco já não é necessário (já implementado, irrelevante etc.), simplesmente omita-o.
-- **Substituir remendos por soluções reais**: se a fase 2.4 identificou blocos que eram contornos, reescreva-os como a solução arquitetural adequada que um time de ponta construiria.
+- **Substituir remendos por soluções reais**: se a etapa 2.4 identificou blocos que eram contornos, reescreva-os como a solução arquitetural adequada que um time de ponta construiria.
 
 ### O que NÃO fazer
 
@@ -224,7 +226,7 @@ A spec deve:
 - **Não cite o processo de revisão.** Nada de "após a revisão encontramos…", "a spec original deixou de…", "versão endurecida", "antes" versus "agora". Escreva tudo como afirmações limpas e autoritativas sobre o que precisa ser feito. O agente implementador não precisa saber que houve revisão; precisa de uma spec sólida.
 - **Sem metacomentários.** Nada de seção de "notas do arquiteto", "mudanças da v1", nem observações do tipo "revisado, sem mudanças" dentro dos blocos. Cada palavra da spec deve ser orientação de implementação acionável.
 
-## Fase 5: resumo final obrigatório (com limite de palavras)
+## Etapa 5: resumo final obrigatório (com limite de palavras)
 
 Depois de escrever a spec, apresente um **Resumo final** ao usuário **no chat** (não no arquivo da spec), respeitando o limite abaixo.
 

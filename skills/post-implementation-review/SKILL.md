@@ -7,7 +7,7 @@ description: "**Revisão pós-implementação**: revisa o código que um agente 
 
 > **Objetivo**: depois que um agente implementa algo, esta skill faz uma revisão profunda do código que de fato mudou, identifica problemas e, quando há achados, gera uma spec de correção que volta ao fluxo de trabalho.
 
-> **Idioma da saída**: pt-BR em toda a revisão, achados, spec de correção, mensagens e resumo. Não traduzir comandos de shell, nomes próprios técnicos, caminhos, identificadores de código, nomes de propriedades de tickets nem valores literais.
+> **Idioma da saída**: pt-BR em toda a revisão, achados, spec de correção, mensagens e resumo. Não traduzir comandos de shell, nomes próprios técnicos, caminhos, identificadores de código nem valores literais.
 
 ---
 
@@ -29,7 +29,7 @@ Se o `AGENTS.md` definir padrões de arquitetura ou de código, eles são o crit
 - Funções pequenas, com responsabilidade única.
 - Sem valores fixos no código que deveriam ser configuração.
 
-Se a revisão precisar de verificação objetiva, rode os comandos da chave `lint`, `test` e `validate` da seção `## Comandos de validação` do `AGENTS.md`. Não invente comandos.
+Se a revisão precisar de verificação objetiva, rode os comandos das chaves da seção `## Comandos de validação` do `AGENTS.md`, nesta ordem: `format:check`, `lint`, `typecheck`, `test`, `test:integration`, `e2e` e `validate`. Pule as chaves `n/a` e `pendente`. Não invente comandos.
 
 ---
 
@@ -47,7 +47,7 @@ A skill precisa saber O QUE revisar. O usuário informa uma das opções:
 
 ## Fluxo de trabalho
 
-### Fase 1: identificar o que mudou (ÁRVORE DE TRABALHO PRIMEIRO)
+### Etapa 1: identificar o que mudou (ÁRVORE DE TRABALHO PRIMEIRO)
 
 > **CRÍTICO — PREVENÇÃO DE FALSOS POSITIVOS**: a maior fonte de falsos positivos é reportar problemas que já foram corrigidos na árvore de trabalho ou em commits recentes. ANTES de analisar qualquer coisa, estabeleça a verdade completa do estado atual do código. Sempre leia o conteúdo REAL de cada arquivo do disco, nunca julgue o estado atual só por diffs antigos ou pelo histórico de commits.
 
@@ -82,8 +82,8 @@ git diff --cached
 
 **Se o usuário deu uma branch:**
 
-1. `git diff main...{branch}` para ver todas as mudanças.
-2. `git log main...{branch} --oneline` para o histórico de commits.
+1. `git diff <base>...{branch}` para ver todas as mudanças (`<base>` é a branch base informada; sem ela, use a branch padrão do remoto).
+2. `git log <base>...{branch} --oneline` para o histórico de commits.
 3. **Confira também `git status` e `git diff HEAD`**: pode haver trabalho não commitado sobre a branch.
 
 **Se o usuário deu uma lista de arquivos:**
@@ -109,7 +109,7 @@ Monte um **Manifesto de mudanças**:
 | ... |
 ```
 
-### Fase 2: revisão profunda do código
+### Etapa 2: revisão profunda do código
 
 > **REGRA ANTI-FALSO-POSITIVO**: para CADA problema que você for reportar, DEVE antes verificar que ele existe na versão ATUAL do arquivo na árvore de trabalho. Leia o arquivo real do disco antes de reportar. Se você está olhando um diff de commit antigo mas a árvore de trabalho ou um commit mais novo já corrige o problema, NÃO reporte. O estado atual no disco é a fonte de verdade, não o diff histórico.
 
@@ -173,7 +173,7 @@ Para CADA arquivo alterado ou novo, rode estas verificações:
 - Afeta o caminho quente (os fluxos críticos do produto)?
 - Rode `grep -r` pelos usos de qualquer assinatura modificada.
 
-### Fase 3: classificar os problemas
+### Etapa 3: classificar os problemas
 
 > **REGRA DE ALTO SINAL (A MAIS IMPORTANTE)**: a revisão NÃO gera achados para justificar a própria existência. Se a implementação é sólida, a saída correta é uma revisão limpa, sem achados. Nunca invente ou infle problemas. Cada problema reportado precisa passar pela barra: *"Se isto não for corrigido, algo real e concreto vai quebrar, degradar ou dar problema sério daqui a pouco."*
 
@@ -201,7 +201,7 @@ Para cada problema encontrado, classifique:
 
 **Prefira precisão a cobertura.** Uma revisão curta e honesta com 2 problemas reais vale mais que uma revisão inchada com 15 nits. Na dúvida, não reporte. Se os únicos achados são médios ou baixos e não são cirúrgicos e de alto valor, devolva o veredito PASSA limpo.
 
-### Fase 4: apresentar os achados
+### Etapa 4: apresentar os achados
 
 ```text
 ## Revisão pós-implementação: {Nome da implementação}
@@ -241,7 +241,7 @@ Para cada problema encontrado, classifique:
 
 **AGUARDE o usuário revisar os achados antes de gerar correções.**
 
-### Fase 5: gerar a spec de correção
+### Etapa 5: gerar a spec de correção
 
 Se há problemas CRÍTICOS ou ALTOS (ou se o usuário quer correções também para os MÉDIOS):
 
@@ -257,20 +257,18 @@ Se há problemas CRÍTICOS ou ALTOS (ou se o usuário quer correções também p
 
 3. **Saída**: arquivo em `docs/specs/<NN>-fix-<slug>.md`, com o próximo número livre em `docs/specs/`.
 
-4. **Ofereça a integração com o sistema de tickets**, se o usuário usar um:
+4. **Não crie tickets por iniciativa própria.** A etapa 6 só roda se o usuário pedir explicitamente.
 
-   > A spec de correção está pronta. Quer que eu crie os tickets no sistema que você usa?
+### Etapa 6: integração com tickets (só se o usuário pedir)
 
-### Fase 6: integração com tickets (se o usuário confirmar)
+Só se o usuário pedir:
 
-Se o usuário disser sim:
-
-1. Mapeie cada bloco de correção para um novo ticket.
+1. Mapeie cada bloco de correção para um item do sistema de tickets que ele indicar.
 2. Os blocos recebem uma marcação que os identifica como `CORREÇÃO:{ImplementaçãoOriginal}`.
 3. Agrupe-os em sequência para que o agente implementador os pegue juntos.
 4. A classificação de severidade segue as regras do time.
 
-### Fase 7: resumo final obrigatório (com limite de palavras)
+### Etapa 7: resumo final obrigatório (com limite de palavras)
 
 ⚠️ **OBRIGATÓRIO**: ao concluir a revisão (e a spec de correção, se houver), feche a mensagem com um **Resumo final** que respeite o limite abaixo.
 
@@ -342,4 +340,4 @@ Quando o agente fez algo a partir de uma conversa, sem spec formal:
 8. **VERIFIQUE CONTRA A ÁRVORE DE TRABALHO ANTES DE REPORTAR (CRÍTICO)**: esta é a regra mais importante. Antes de reportar QUALQUER problema, confirme que ele existe no arquivo ATUAL do disco. Rode `grep -n "{padrão problemático}"` no arquivo ou leia-o diretamente. Se a árvore de trabalho ou um commit recente já corrige o problema, NÃO reporte. Reportar problemas já corrigidos destrói a confiança na revisão. Na dúvida, releia o arquivo do disco.
 9. **Prefira o estado atual a diffs históricos**: se `git diff HEAD~5` mostra um problema mas o arquivo atual no disco não o tem, o problema está CORRIGIDO. Não reporte. A árvore de trabalho sempre vence a análise histórica.
 10. **Reconheça correções recentes explicitamente**: se você notar que problemas de commits antigos foram resolvidos em commits novos ou na árvore de trabalho, registre isso de forma positiva em "O que está bom", em vez de ignorar.
-11. **Não pule o Resumo final da fase 7.** Se a revisão foi gerada, feche com um Resumo, respeitando o limite de 150 palavras.
+11. **Não pule o Resumo final da etapa 7.** Se a revisão foi gerada, feche com um Resumo, respeitando o limite de 150 palavras.

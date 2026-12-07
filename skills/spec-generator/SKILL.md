@@ -66,7 +66,7 @@ Dados um repositório e um conjunto de pedidos de feature (feedback, requisitos,
 
 ## Fluxo principal
 
-### Fase 1: entender o pedido
+### Etapa 1: entender o pedido
 
 Leia os pedidos com atenção. Eles podem chegar como:
 
@@ -77,9 +77,9 @@ Leia os pedidos com atenção. Eles podem chegar como:
 
 Antes de mergulhar no código, identifique os problemas distintos. Cada problema provavelmente vira um bloco.
 
-### Fase 2: análise profunda do código
+### Etapa 2: análise profunda do código
 
-É a fase mais importante. O valor da spec vem de entender o código real, não de conselhos genéricos.
+É a etapa mais importante. O valor da spec vem de entender o código real, não de conselhos genéricos.
 
 **Como explorar o código:**
 
@@ -97,15 +97,15 @@ Use as ferramentas de busca para achar arquivos e padrões e leia os arquivos em
 - O que precisa mudar (funções, tipos e componentes específicos).
 - Dependências entre arquivos (imports, tipos compartilhados, contratos de API).
 
-### Fase 3: rascunhar os blocos (sem ordem ainda)
+### Etapa 3: rascunhar os blocos (sem ordem ainda)
 
 Depois da análise, rascunhe todos os blocos como conjunto de trabalho interno. Nesta etapa NÃO atribua números finais: use rótulos provisórios (A, B, C). O objetivo é identificar todo o trabalho necessário sem se preocupar com a ordem.
 
 Para cada bloco, rascunhe: Problema, Impacto hoje, Estado atual do código, Solução proposta, Arquivos afetados, Avaliação de risco e Critérios de aceite (no formato de bloco abaixo).
 
-### Fase 4: análise de dependências e ordenação
+### Etapa 4: análise de dependências e ordenação
 
-⚠️ **CRÍTICO**: esta fase DEVE acontecer ANTES de escrever o arquivo final. Os blocos devem ser numerados e ordenados pelo nível de implementação.
+⚠️ **CRÍTICO**: esta etapa DEVE acontecer ANTES de escrever o arquivo final. Os blocos devem ser numerados e ordenados pelo nível de implementação.
 
 1. **Sobreposição de arquivos**: quais blocos tocam os mesmos arquivos? Sobreposição cria risco de conflito de merge se forem implementados em paralelo.
 2. **Dependências de dados**: o bloco B precisa de um tipo, API ou estado que o bloco A introduz? Isso é dependência forte.
@@ -128,11 +128,26 @@ Assim a numeração sozinha mostra a ordem de implementação: comece no Bloco 1
 
 Inclua estimativa de esforço por bloco quando o código der contexto suficiente.
 
-**Quando a spec tiver fases** (por exemplo, Fase 1 independente da Fase 2), o mapa de dependências agrupa os níveis por fase, e cada fase ganha um cabeçalho `## ── Fase N ──` antes dos seus níveis. Blocos de fases diferentes são numerados em sequência contínua.
+**Quando a spec tiver fases**, o mapa de dependências agrupa os níveis por fase, como no exemplo abaixo. Os níveis são numerados globalmente (o nível da Fase 2 continua a contagem da Fase 1) e os blocos seguem numeração contínua:
 
-### Fase 5: escrever a spec final (blocos ordenados por nível)
+```
+Fase 1 — Plugin com o fluxo atual (manual, sem run-spec)
+  Nível 0:
+  └── Bloco 1 (Esqueleto) — sem dependências
+  Nível 1:
+  ├── Bloco 2 (run-spec) ← depende do Bloco 1
+  └── Bloco 3 (Skills) ← depende do Bloco 1
 
-Crie um arquivo markdown em `docs/specs/<NN-slug>.md` (ou no caminho indicado pelo usuário). Os blocos DEVEM estar ordenados por nível: todos os do nível 0 primeiro, depois o nível 1, depois os demais. Os números atribuídos na fase 4 são definitivos.
+Fase 2 — Skill lodge-repo (depende da Fase 1)
+  Nível 2:
+  └── Bloco 4 (lodge-repo) ← depende do Bloco 2
+```
+
+No corpo da spec, com fases, use **somente** `## ── Fase N ──` antes do primeiro bloco de cada fase, seguido dos blocos `## BLOCO N:` (sem cabeçalhos `## ── Nível K ──`, que valem só quando não há fases). Sem fases, use `## ── Nível K (...) ──` como no modelo da etapa 5.
+
+### Etapa 5: escrever a spec final (blocos ordenados por nível)
+
+Crie um arquivo markdown em `docs/specs/<NN-slug>.md` (ou no caminho indicado pelo usuário). Os blocos DEVEM estar ordenados por nível: todos os do nível 0 primeiro, depois o nível 1, depois os demais. Os números atribuídos na etapa 4 são definitivos.
 
 A spec abre com o Mapa de dependências, para que o leitor veja o plano de execução de imediato:
 
@@ -148,6 +163,20 @@ A spec abre com o Mapa de dependências, para que o leitor veja o plano de execu
 ## Resumo
 
 [2 a 3 frases: o que a spec cobre, quantos blocos, qual é o estado final]
+
+---
+
+## Perfil de execução (opcional)
+
+| Chave | Comando |
+|---|---|
+| `format:check` | n/a (<motivo>) |
+| `lint` | `<comando>` |
+| `typecheck` | pendente |
+| `test` | `<comando>` |
+| `test:integration` | n/a (<motivo>) |
+| `e2e` | n/a (<motivo>) |
+| `validate` | `<comando>` |
 
 ---
 
@@ -234,6 +263,8 @@ Subpassos numerados (1.1, 1.2 etc.). O subpasso 0 é sempre o commit do bloco. C
 ...
 ```
 
+**Seção `## Perfil de execução` (opcional).** Inclua-a quando a spec precisar de comandos próprios. Ela usa as sete chaves do contrato (`format:check`, `lint`, `typecheck`, `test`, `test:integration`, `e2e`, `validate`), e a interface é o código de saída (0 passa). Cada célula traz um comando, `n/a (<motivo>)` (pula a chave; o motivo é obrigatório) ou `pendente` (o comando ainda não existe). Quando a spec e o `AGENTS.md` definem a mesma chave, **a spec vence**. Sem a seção, o `run-spec` usa o `AGENTS.md`. Não invente comando para uma chave que não se sabe preencher.
+
 **Princípios-chave da spec:**
 
 - **Blocos ordenados por nível.** Nível 0 primeiro, depois nível 1, depois os demais. Os números refletem essa ordem.
@@ -245,11 +276,11 @@ Subpassos numerados (1.1, 1.2 etc.). O subpasso 0 é sempre o commit do bloco. C
 - **Avalie o risco com honestidade.** Indicadores de risco alto: toca caminhos críticos (autenticação, cobrança, deploy), altera estado ou tipos compartilhados por muitos arquivos, tem concorrência ou async complexo, integra API externa, faz migração de dados. Médio: toca 5 ou mais arquivos, altera slice de estado ou contrato de API. Baixo: mudança isolada, apenas aditiva.
 - **Impacto é obrigatório.** Todo bloco DEVE ter a seção "Impacto hoje". Sem ela, quem decide não consegue priorizar.
 
-### Fase 6: criar tickets (SOMENTE SE O USUÁRIO PEDIR)
+### Etapa 6: criar tickets (SOMENTE SE O USUÁRIO PEDIR)
 
-**Não faça esta fase por padrão.** Crie tickets apenas quando o usuário pedir explicitamente. Se pedir, mapeie cada bloco para um item do sistema de tickets que o usuário indicar, usando as propriedades que ele definir. Esta skill não assume nenhum sistema específico.
+**Não faça esta etapa por padrão.** Crie tickets apenas quando o usuário pedir explicitamente. Se pedir, mapeie cada bloco para um item do sistema de tickets que o usuário indicar, usando as propriedades que ele definir. Esta skill não assume nenhum sistema específico.
 
-### Fase 7: apresentar o resultado
+### Etapa 7: apresentar o resultado
 
 1. Salve o arquivo de spec no caminho combinado (por padrão, `docs/specs/`).
 2. Apresente a análise de dependências e paralelismo no chat.
@@ -257,7 +288,7 @@ Subpassos numerados (1.1, 1.2 etc.). O subpasso 0 é sempre o commit do bloco. C
 4. Se foram criados, confirme com os links.
 5. Ofereça aprofundar um bloco específico.
 
-### Fase 8: resumo final obrigatório (com limite de palavras)
+### Etapa 8: resumo final obrigatório (com limite de palavras)
 
 ⚠️ **OBRIGATÓRIO**: ao concluir a spec, feche a mensagem com um **Resumo final** que respeite o limite abaixo.
 
@@ -289,5 +320,5 @@ Subpassos numerados (1.1, 1.2 etc.). O subpasso 0 é sempre o commit do bloco. C
 - Não pule a análise do código. Uma spec sem referências de código é só uma lista de desejos.
 - Não crie tickets sem pedido explícito do usuário.
 - Não pule a seção "Impacto hoje": sem impacto, a spec não serve para priorizar.
-- Não pule o Resumo final da fase 8. Respeite o limite de 150 palavras.
+- Não pule o Resumo final da etapa 8. Respeite o limite de 150 palavras.
 - Não escreva mensagens de commit de bloco como `Bloco N: ...`. Devem ser Conventional Commits, e nunca carregar trailer `Co-Authored-By: Claude`.
