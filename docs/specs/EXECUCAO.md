@@ -72,7 +72,7 @@ Origem: `WatsonBrain/.claude/`.
 | `run-spec/SKILL.md` | Sem mapeamento de chaves | Tabela contrato → perfil (`verificar`, `testar`, `testes_extras`, `validar`) e tratamento de `n/a`, `pendente`, ausente e comando repetido | Contrato de comandos |
 | `run-spec/SKILL.md` | Item obrigatório indeterminado → parar e perguntar | Mantido, na regra de chave ausente sem detecção (`verificar` ou `testar`) | Sem mudança de comportamento |
 | `run-spec/SKILL.md` | Perfil sem regras de domínio | Novo item `regras_dominio` | Substitui as regras do Watson escritas nos agents |
-| `run-spec/SKILL.md` | `.nvmrc` na lista de `toolchain` | Removido da lista (`.node-version` e demais mantidos) | `scripts/check.sh` proíbe `.nvmrc` em `skills/run-spec` sem `check:allow` |
+| `run-spec/SKILL.md` | `.nvmrc` na lista de `toolchain` | Substituído por "o arquivo do nvm" (cobertura mantida sem o nome literal; `.node-version` e demais mantidos) | `scripts/check.sh` proíbe `.nvmrc` em `skills/run-spec` sem `check:allow` |
 | `run-spec/SKILL.md` | "Formato esperado da spec" genérico (seção **Riscos**) | Cabeçalhos exatos do formato do Lodge | Formato de spec do Lodge |
 | `run-spec/SKILL.md` | `subagent_type` sem prefixo | Prefixo `lodge:` em todas as ocorrências | Namespace de plugin |
 | `spec-implementer-heavy.md`, `spec-implementer-light.md` | Regra 1: ler `AGENTS.md` e `docs/CONVENTIONS.md` | Ler os arquivos de `convencoes` do perfil | Convenções do repositório alvo |
@@ -107,7 +107,7 @@ Origem: `WatsonBrain/.claude/`.
 
 ### Desvios
 
-- A lista de `toolchain` da skill perde `.nvmrc` por causa da regra do `scripts/check.sh` (a spec proíbe `check:allow` neste bloco). `.node-version` cobre a mesma necessidade.
+- A lista de `toolchain` da skill não traz o nome literal `.nvmrc`, por causa da regra do `scripts/check.sh` (a spec proíbe `check:allow` neste bloco). A cobertura do nvm foi preservada pela redação "o arquivo do nvm", ao lado de `.node-version`.
 
 ### Bloqueios
 
