@@ -1,0 +1,104 @@
+# Lodge
+
+Plugin do Claude Code com o fluxo de specs: gerar, endurecer, executar bloco a bloco, revisar o código pronto e preparar repositórios com `AGENTS.md`.
+
+## O que o Lodge traz
+
+| Skill | Comando | Para que serve |
+|---|---|---|
+| `lodge-repo` | `/lodge:lodge-repo` | Prepara um repositório: detecta as stacks pelos manifestos e gera `AGENTS.md`, `CLAUDE.md`, `docs/specs/EXECUCAO.md` e `.claude/settings.json`. Em repositório vazio, sugere a stack pelo objetivo do projeto e gera uma spec de scaffold. |
+| `spec-generator` | `/lodge:spec-generator` | Analisa o código e os pedidos de feature e produz uma spec dividida em blocos independentes, com dependências e paralelismo. |
+| `spec-hardener` | `/lodge:spec-hardener` | Faz uma segunda passada numa spec recém-gerada: confere cada bloco contra o código real e aponta lacunas. |
+| `run-spec` | `/lodge:run-spec` | Executa uma fase ou a spec inteira bloco a bloco, com implementador, revisor e loop de correção até aprovação. |
+| `post-implementation-review` | `/lodge:post-implementation-review` | Revisa o código que um agente escreveu depois de implementar uma spec ou um trabalho ad hoc, e pode gerar uma spec de correção. |
+
+Agents usados pelo `run-spec`: `spec-implementer-light` (Haiku, risco Baixo ou Médio), `spec-implementer-heavy` (Sonnet, risco Alto), `spec-reviewer` (Sonnet, somente leitura), `spec-test-runner` (Haiku, somente leitura) e `spec-pr-creator` (Haiku).
+
+## Instalação
+
+Pelo marketplace local, a partir do clone deste repositório:
+
+```
+/plugin marketplace add ~/workspace/lodge
+/plugin install lodge@lodge
+```
+
+Pelo GitHub:
+
+```
+/plugin marketplace add mreidt/lodge
+/plugin install lodge@lodge
+```
+
+Depois da instalação, as skills aparecem com o prefixo `lodge:` (por exemplo, `/lodge:run-spec`).
+
+## Atualização
+
+Para o marketplace local, atualize o clone (`git pull` em `~/workspace/lodge`) e atualize o marketplace:
+
+```
+/plugin marketplace update lodge
+```
+
+Para o marketplace do GitHub, a atualização traz a versão publicada na branch padrão. A versão do plugin fica em `.claude-plugin/plugin.json`; uma atualização só é percebida pelo Claude Code quando essa versão muda. Se o comando acima não existir na sua versão do Claude Code, use o menu `/plugin` para atualizar o marketplace `lodge`.
+
+## Uso
+
+1. Num repositório com código, rode `/lodge:lodge-repo` para gerar `AGENTS.md`, `CLAUDE.md`, `docs/specs/EXECUCAO.md` e `.claude/settings.json`. Nenhum arquivo existente é sobrescrito sem confirmação.
+2. Gere a spec com `/lodge:spec-generator` e endureça-a com `/lodge:spec-hardener`. A spec fica em `docs/specs/<NN-slug>.md`.
+3. Execute com `/lodge:run-spec <caminho-da-spec>`, informando a fase ou a spec inteira.
+4. Ao terminar um bloco ou uma fase, revise o código com `/lodge:post-implementation-review` quando quiser uma segunda leitura.
+
+## Contrato de comandos
+
+O `run-spec` não adivinha comandos de validação. Ele lê, nesta ordem:
+
+1. A seção `## Perfil de execução` da própria spec, ou `## Comandos`. Se a spec e o `AGENTS.md` definem a mesma chave, vale a spec.
+2. A seção `## Comandos de validação` do `AGENTS.md` (tabela `Chave | Comando`).
+
+As chaves são:
+
+| Chave | Uso |
+|---|---|
+| `format:check` | formatação (parte de `verificar`) |
+| `lint` | análise estática (parte de `verificar`) |
+| `typecheck` | checagem de tipos (parte de `verificar`) |
+| `test` | testes unitários (`testar`) |
+| `test:integration` | testes de integração (`testes_extras`) |
+| `e2e` | ponta a ponta (`testes_extras`) |
+| `validate` | validação antes do PR (`validar`) |
+
+`n/a (<motivo>)` pula a chave. `pendente` significa que o comando ainda não existe. Chave ausente sem `n/a` faz o `run-spec` usar a detecção por manifesto e registrar essa escolha no plano; se `verificar` ou `testar` ficar sem comando, ele para e pergunta.
+
+### Presets por linguagem
+
+Quando o repositório está vazio, o `lodge-repo` sugere uma stack a partir do objetivo do projeto. A tabela completa está em `skills/lodge-repo/stacks.md`.
+
+| Perfil | Padrão | Alternativas |
+|---|---|---|
+| Landing page / site de conteúdo | Astro + TypeScript + Tailwind, deploy estático | Next.js, HTML + Vite |
+| SPA | React + Vite + TypeScript | — |
+| API HTTP | Fastify + TypeScript + Zod | FastAPI (Python) |
+| Worker / jobs | Node + TypeScript | Python |
+| CLI | TypeScript (Node) | Python (Typer), Rust |
+| Biblioteca | TypeScript | Python |
+
+Em repositórios com código, a detecção segue o manifesto (`package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`), e o `lodge-repo` monta o contrato com os comandos que existem de fato.
+
+## Migração das cópias anteriores
+
+Antes do plugin, as skills de spec eram copiadas para `~/.claude/skills/`. Depois de instalar o plugin e confirmar que `/lodge:run-spec` e `/lodge:spec-generator` respondem, remova as cópias globais antigas:
+
+```
+rm -rf ~/.claude/skills/spec-generator ~/.claude/skills/spec-hardener ~/.claude/skills/post-implementation-review
+```
+
+Não remova antes de instalar o plugin, para não ficar sem as skills.
+
+Repositórios que têm cópia local de `run-spec` e dos agents `spec-*` (caso do WatsonBrain) não migram por este README. A migração de cada um é uma spec própria naquele repositório: apagar `.claude/skills/run-spec` e `.claude/agents/spec-*` e declarar o Lodge em `.claude/settings.json`, com `extraKnownMarketplaces` e `enabledPlugins` (`lodge@lodge`). O `lodge-repo` faz essa mescla com confirmação.
+
+## Desenvolvimento
+
+- `scripts/check.sh` faz a verificação estrutural: JSON válido, frontmatter e nome de skills e agents, termos proibidos e marcadores de template. Dependência: `jq`.
+- Convenções do repositório: `AGENTS.md`.
+- Specs em `docs/specs/`, registro de execução em `docs/specs/EXECUCAO.md`.
