@@ -241,3 +241,87 @@ O `check.sh` não foi alterado: a checagem de marcadores do Bloco 4 já varre to
 ### Bloqueios
 
 Nenhum.
+
+---
+
+## Bloco 6 — README, instalação e teste de ponta a ponta (spec 01-lodge-plugin)
+
+**Data**: 2026-12-07
+
+### Comandos executados
+
+| Comando | Resultado |
+|---|---|
+| `bash scripts/check.sh` | passou — `ok: 5 skills, 5 agents, 2 json`, saída 0 |
+
+As chaves `test` e `validate` do perfil apontam para o mesmo `bash scripts/check.sh` e não foram rodados de novo por este bloco (`testar` só roda após a aprovação do revisor, pelo orquestrador).
+
+### Conferência dos nomes
+
+- Skills no repositório: `lodge-repo`, `run-spec`, `spec-generator`, `spec-hardener`, `post-implementation-review`. O README usa exatamente esses nomes com o prefixo `lodge:`.
+- Agents no repositório: `spec-implementer-light`, `spec-implementer-heavy`, `spec-reviewer`, `spec-test-runner`, `spec-pr-creator`. O README cita os cinco com o papel e o modelo de cada um, conforme o frontmatter.
+- Marketplace `lodge` com plugin `lodge` (`source: "./"`), coerente com `/plugin install lodge@lodge`.
+
+### Itens do bloco
+
+| Item | Estado |
+|---|---|
+| 1. `README.md` (pt-BR) | feito: o que o Lodge traz, instalação local e pelo GitHub, atualização, uso das cinco skills, contrato de comandos com a tabela de presets |
+| 2. Migração (seção do README) | feito: remoção das cópias globais em `~/.claude/skills/` e nota sobre o WatsonBrain como spec própria |
+| 3. Teste de ponta a ponta | **não executado — aguardando execução manual** (roteiro abaixo) |
+| 4. `plugin.json` em `1.0.0` | **mantido em `0.1.0`**: o teste de ponta a ponta não está verde |
+
+### Roteiro do teste de ponta a ponta (para execução manual)
+
+Pré-requisito: Claude Code com `/plugin` disponível e `jq` instalado.
+
+1. Criar o diretório de teste e o projeto Node mínimo:
+   ```
+   mkdir -p ~/tmp/lodge-e2e && cd ~/tmp/lodge-e2e && git init -b main
+   printf '%s\n' '{' '  "name": "lodge-e2e",' '  "version": "0.0.0",' '  "private": true,' '  "scripts": { "lint": "echo lint ok", "test": "echo test ok" }' '}' > package.json
+   git add -A && git commit -m "chore: initial project"
+   ```
+   Confirmar: `git remote -v` sem saída (sem remoto).
+2. Instalar o plugin pelo marketplace local:
+   ```
+   /plugin marketplace add ~/workspace/lodge
+   /plugin install lodge@lodge
+   ```
+   Confirmar: as skills aparecem como `lodge:lodge-repo`, `lodge:run-spec`, `lodge:spec-generator`, `lodge:spec-hardener` e `lodge:post-implementation-review`.
+3. Rodar `/lodge:lodge-repo` dentro de `~/tmp/lodge-e2e`. Confirmar:
+   - detecção do `package.json` (stack Node);
+   - geração de `AGENTS.md` com a tabela `## Comandos de validação` preenchida a partir de `lint` e `test` (demais chaves `n/a` ou `pendente`, conforme a skill);
+   - geração de `CLAUDE.md`, `docs/specs/EXECUCAO.md` e `.claude/settings.json` com `extraKnownMarketplaces` e `enabledPlugins` para `lodge@lodge`;
+   - nenhum arquivo existente sobrescrito sem confirmação explícita.
+   Commitar esses arquivos antes do passo seguinte (`git add -A && git commit -m "chore: bootstrap lodge"`).
+4. Criar a spec trivial `docs/specs/01-trivial.md` com:
+   - `## Perfil de execução` com `verificar` = `npm run lint`, `testar` = `npm test`, `validar` = `npm test`;
+   - um único bloco "BLOCO 1 — criar `hello.txt`", risco Baixo, critério: `hello.txt` com a linha `ola`;
+   - passo 0 com `git add -A && git commit -m "feat: add hello file"`.
+   Commitar a spec: `git add -A && git commit -m "docs: add trivial spec"`.
+5. Rodar `/lodge:run-spec docs/specs/01-trivial.md`. Confirmar, em ordem:
+   - despacho de `lodge:spec-implementer-light` (com namespace) na branch da fase;
+   - o implementador cria `hello.txt` e faz o commit com a mensagem do passo 0;
+   - despacho de `lodge:spec-reviewer` e retorno de veredito (`APROVADO` ou correção com achados);
+   - a skill não tenta `push` nem abre PR: como não há remoto, o `run-spec` deve parar antes de `lodge:spec-pr-creator` ou registrar a falha de push sem tentar contornar.
+6. Conferir o resultado no repositório de teste: `git log --oneline` (commit do bloco presente), `git status` limpo, `hello.txt` com `ola`, `git remote -v` vazio.
+7. Registrar o que funcionou e o que não funcionou neste registro (nova seção ou aditivo abaixo), com a saída real de cada passo.
+8. Só se os passos 2 a 6 passarem integralmente: trocar `plugin.json` para `1.0.0` em commit próprio (`feat(lodge-plugin): release 1.0.0`), conforme o item 4. Se algum passo falhar, manter `0.1.0` e registrar a falha.
+9. Limpeza: `rm -rf ~/tmp/lodge-e2e`.
+
+Status do teste: **não executado — aguardando execução manual**.
+
+### Não verificado neste bloco
+
+- Teste de ponta a ponta (roteiro acima): não executado. O CLI `claude` não está disponível neste ambiente, então `/plugin marketplace add`, `/plugin install`, `/lodge:lodge-repo` e `/lodge:run-spec` não foram invocados.
+- Comandos de atualização no README (`/plugin marketplace update lodge` e a orientação pelo menu `/plugin`): não conferidos na documentação do Claude Code, pois o CLI não está disponível. O README já avisa que o comando pode variar.
+- `claude plugin validate`: não executado pelo mesmo motivo.
+
+### Desvios
+
+- `plugin.json` continua em `0.1.0`, por instrução do orquestrador: o teste de ponta a ponta não está verde. A versão `1.0.0` do item 4 fica condicionada à execução manual do roteiro.
+- Nenhum desvio de conteúdo. A menção ao WatsonBrain fica só na seção de migração, como o bloco pede.
+
+### Bloqueios
+
+- Teste de ponta a ponta (item 3) bloqueado neste ambiente: o CLI `claude` não está disponível. Pendente de execução manual pelo dono, seguindo o roteiro acima, antes de qualquer mudança para `1.0.0`.
