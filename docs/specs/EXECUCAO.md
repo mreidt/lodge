@@ -51,39 +51,6 @@ Nenhum.
 - Namespace (`code.claude.com/docs/en/plugins-reference` e `plugins/components`): agent de plugin chama-se `<plugin>:<name>`, com `name` do frontmatter ou o nome do arquivo. Formato da spec confirmado: `lodge:spec-implementer-light`, `lodge:spec-implementer-heavy`, `lodge:spec-reviewer`, `lodge:spec-test-runner`, `lodge:spec-pr-creator`. Sem divergência.
 - Frontmatter de agent de plugin: `model` e `tools` são campos suportados (junto com `name`, `description`, `effort`, `maxTurns`, `disallowedTools`, `skills`, `memory`, `background`, `isolation`, `color` e outros). Ignorados: `permissionMode`, `hooks`, `mcpServers`, `initialPrompt`. Nenhum agent deste bloco usa os campos ignorados. O Bloco 6 ainda deve confirmar o comportamento num despacho real.
 
-## Bloco 3 — Skills de spec ajustadas ao Lodge (spec 01-lodge-plugin)
-
-**Data**: 2026-12-07
-
-### Origem
-
-- `spec-generator`, `spec-hardener` e `post-implementation-review` copiados de `~/.claude/skills/` e reescritos em `skills/<nome>/SKILL.md`. As cópias globais não foram alteradas nem apagadas.
-- Na primeira entrega, o Bloco 2 não estava disponível e a conferência usou a origem `WatsonBrain/.claude/skills/run-spec/SKILL.md`. Na rodada de revisão, a conferência foi refeita contra o run-spec do Bloco 2 (worktree `agent-ad2ad85e981ae9f4b`).
-
-### Ajustes aplicados
-
-- Removidos os blocos "Adaptable template" e todos os `[TODO]`.
-- Idioma: skills reescritas em pt-BR (identificadores, comandos e caminhos sem tradução). Nomes do frontmatter: `spec-generator`, `spec-hardener`, `post-implementation-review`.
-- Cursor trocado por `/lodge:run-spec` (Claude Code) nas descrições e textos.
-- Sistemas de ticket específicos (Notion, Linear, Jira) e o esquema de propriedades de tickets removidos. A criação de tickets continua como fase opcional, só com pedido explícito do usuário.
-- `post-implementation-review`: `name` corrigido para `post-implementation-review`; contexto do produto substituído por leitura de `AGENTS.md` (stack, regras de domínio, comandos da seção `## Comandos de validação`) e dos arquivos de convenção. Padrões gerais sem stack específica, com a ressalva de que os do `AGENTS.md` prevalecem.
-- `spec-generator`: saída com cabeçalhos pt-BR da tabela de decisões (`Resumo`, `Mapa de dependências`, `## ── Nível N ──`, `## BLOCO N:`, `Problema`, `Impacto hoje`, `Estado atual do código`, `Solução proposta`, `Arquivos afetados`, `Avaliação de risco`, `**Risco total do bloco**`, `Critérios de aceite`), passo 0 com a linha de commit, riscos Baixo/Médio/Alto. Acrescentado o suporte a fases (`## ── Fase N ──` antes do primeiro bloco de cada fase, sem cabeçalhos de nível), exigido pelo `run-spec`.
-- `spec-hardener` reescrito com o mesmo formato do `spec-generator` e a checagem de linha de commit (fase 2.7).
-
-- Rodada de revisão: seção `## Perfil de execução` opcional no `spec-generator`, com as sete chaves, `n/a (<motivo>)`, `pendente` e a regra "a spec vence o `AGENTS.md`"; preservada no `spec-hardener`. Fases com exemplo de mapa e cabeçalhos `## ── Fase N ──` no corpo. Etapas internas renomeadas para `Etapa N`, sem colidir com as fases da spec. Nota de idioma sem "nomes de propriedades de tickets" no hardener e no `post-implementation-review`, que agora cita todas as chaves do contrato e usa `<base>...{branch}`.
-
-### Conferência do formato contra o `run-spec` (Bloco 2)
-
-| Exigência do `run-spec` | Resultado |
-|---|---|
-| Mapa de dependências com fases e níveis | Atendido. O `spec-generator` agrupa por fase quando há fases. |
-| Blocos numerados com dependências | Atendido (`Bloco N ← depende do Bloco M`). |
-| Seção de riscos (tabela e "Risco total") | Atendido. O run-spec do Bloco 2 usa "Avaliação de risco" e "**Risco total do bloco**", o mesmo nome da tabela de decisões. Sem divergência pendente. |
-| Estado atual do código | Atendido (`Estado atual do código`). |
-| Critérios de aceite | Atendido. |
-| Passo 0 com a linha de commit | Atendido (subpasso 0 de cada bloco). |
-| Níveis de risco Baixo/Médio/Alto | Atendido. |
-
 ### Comandos executados
 
 | Comando | Resultado |
@@ -142,6 +109,49 @@ Origem: `WatsonBrain/.claude/`.
 
 - A lista de `toolchain` da skill perde `.nvmrc` por causa da regra do `scripts/check.sh` (a spec proíbe `check:allow` neste bloco). `.node-version` cobre a mesma necessidade.
 
+### Bloqueios
+
+Nenhum.
+
+---
+
+## Bloco 3 — Skills de spec ajustadas ao Lodge (spec 01-lodge-plugin)
+
+**Data**: 2026-12-07
+
+### Origem
+
+- `spec-generator`, `spec-hardener` e `post-implementation-review` copiados de `~/.claude/skills/` e reescritos em `skills/<nome>/SKILL.md`. As cópias globais não foram alteradas nem apagadas.
+- Na primeira entrega, o Bloco 2 não estava disponível e a conferência usou a origem `WatsonBrain/.claude/skills/run-spec/SKILL.md`. Na rodada de revisão, a conferência foi refeita contra o run-spec do Bloco 2 (worktree `agent-ad2ad85e981ae9f4b`).
+
+### Ajustes aplicados
+
+- Removidos os blocos "Adaptable template" e todos os `[TODO]`.
+- Idioma: skills reescritas em pt-BR (identificadores, comandos e caminhos sem tradução). Nomes do frontmatter: `spec-generator`, `spec-hardener`, `post-implementation-review`.
+- Cursor trocado por `/lodge:run-spec` (Claude Code) nas descrições e textos.
+- Sistemas de ticket específicos (Notion, Linear, Jira) e o esquema de propriedades de tickets removidos. A criação de tickets continua como fase opcional, só com pedido explícito do usuário.
+- `post-implementation-review`: `name` corrigido para `post-implementation-review`; contexto do produto substituído por leitura de `AGENTS.md` (stack, regras de domínio, comandos da seção `## Comandos de validação`) e dos arquivos de convenção. Padrões gerais sem stack específica, com a ressalva de que os do `AGENTS.md` prevalecem.
+- `spec-generator`: saída com cabeçalhos pt-BR da tabela de decisões (`Resumo`, `Mapa de dependências`, `## ── Nível N ──`, `## BLOCO N:`, `Problema`, `Impacto hoje`, `Estado atual do código`, `Solução proposta`, `Arquivos afetados`, `Avaliação de risco`, `**Risco total do bloco**`, `Critérios de aceite`), passo 0 com a linha de commit, riscos Baixo/Médio/Alto. Acrescentado o suporte a fases (`## ── Fase N ──` antes do primeiro bloco de cada fase, sem cabeçalhos de nível), exigido pelo `run-spec`.
+- `spec-hardener` reescrito com o mesmo formato do `spec-generator` e a checagem de linha de commit (fase 2.7).
+
+- Rodada de revisão: seção `## Perfil de execução` opcional no `spec-generator`, com as sete chaves, `n/a (<motivo>)`, `pendente` e a regra "a spec vence o `AGENTS.md`"; preservada no `spec-hardener`. Fases com exemplo de mapa e cabeçalhos `## ── Fase N ──` no corpo. Etapas internas renomeadas para `Etapa N`, sem colidir com as fases da spec. Nota de idioma sem "nomes de propriedades de tickets" no hardener e no `post-implementation-review`, que agora cita todas as chaves do contrato e usa `<base>...{branch}`.
+
+### Conferência do formato contra o `run-spec` (Bloco 2)
+
+| Exigência do `run-spec` | Resultado |
+|---|---|
+| Mapa de dependências com fases e níveis | Atendido. O `spec-generator` agrupa por fase quando há fases. |
+| Blocos numerados com dependências | Atendido (`Bloco N ← depende do Bloco M`). |
+| Seção de riscos (tabela e "Risco total") | Atendido. O run-spec do Bloco 2 usa "Avaliação de risco" e "**Risco total do bloco**", o mesmo nome da tabela de decisões. Sem divergência pendente. |
+| Estado atual do código | Atendido (`Estado atual do código`). |
+| Critérios de aceite | Atendido. |
+| Passo 0 com a linha de commit | Atendido (subpasso 0 de cada bloco). |
+| Níveis de risco Baixo/Médio/Alto | Atendido. |
+
+### Comandos executados
+
+| Comando | Resultado |
+|---|---|
 | `bash scripts/check.sh` | passou — `ok: 3 skills, 0 agents, 2 json`, saída 0 |
 | busca por `[TODO`, `cursor`, `watson`, `corvus`, `ownerId`, `apps/api`, `v2/`, `npm`, `nvmrc`, `typescript`, `notion`, `linear`, `jira` em `skills/` | sem ocorrências |
 
