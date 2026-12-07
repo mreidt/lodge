@@ -82,6 +82,7 @@ Origem: `WatsonBrain/.claude/`.
 | idem | Regra 8: `HUSKY=0`, `.nvmrc`, Node `v24` | `--no-verify` apenas; falha por versão → `toolchain` do perfil | Sem ferramenta específica |
 | idem | `description`: "em docs/specs/" e "(financeiro, migrations, segurança, criptografia)" só no heavy | Sem "em docs/specs/"; lista de categorias mantida no heavy | Spec pode estar em qualquer pasta |
 | idem | Entrada: sem perfil | Entrada inclui o perfil do projeto | Agents recebem os comandos do perfil |
+| `spec-reviewer.md` | `description`: "…o diff de UM bloco implementado contra o bloco da spec em docs/specs/" | "…o diff de UM bloco implementado (ou o diff completo de uma fase) contra a spec"; sem "em docs/specs/" | A skill roda também a revisão da fase completa; spec pode estar em qualquer pasta |
 | `spec-reviewer.md` | Bash: `npm run typecheck` e `npm run lint` | Comandos de `verificar` do perfil | Contrato de comandos |
 | idem | Item 3: `ownerId` | Isolamento por dono quando houver o conceito, mais `regras_dominio` | Sem termo do Watson |
 | idem | Item 4: `apps/api/src/lib/transaction.ts` | "padrão do código existente" | Sem caminho fixo |

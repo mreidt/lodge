@@ -51,13 +51,13 @@ O contrato usa as chaves `format:check`, `lint`, `typecheck`, `test`, `test:inte
 | `verificar` | `format:check`, `lint`, `typecheck`, nessa ordem, sem os `n/a` |
 | `testar` | `test` |
 | `testes_extras` | `test:integration` e `e2e`, rodados na integração da fase e, por bloco, quando o bloco tocar a área que a spec ou o `AGENTS.md` indicarem |
-| `validar` | `validate`; se `n/a` ou ausente, `verificar` + `testar` + `testes_extras` |
+| `validar` | `validate`; se `n/a`, `pendente` ou ausente, `verificar` + `testar` + `testes_extras` (para esta chave o contrato vence: sem detecção por manifesto) |
 
 Tratamento de valores:
 
 - `n/a (<motivo>)`: a chave é pulada e citada no plano.
-- `pendente`: tratada como chave ausente.
-- Chave ausente ou `pendente`: use a detecção por manifesto (tabela acima) e registre no plano uma linha: "`<chave>` não está no contrato do `AGENTS.md`; usei `<comando>` detectado". Se `verificar` ou `testar` ficar sem contrato e sem detecção, **pare e pergunte**.
+- `pendente`: tratada como chave ausente (exceto `validar`, ver abaixo).
+- Chave ausente ou `pendente`: use a detecção por manifesto (tabela acima) e registre no plano uma linha: "`<chave>` não está no contrato do `AGENTS.md`; usei `<comando>` detectado". Se `verificar` ou `testar` ficar sem contrato e sem detecção, **pare e pergunte**. Exceção: `validar` ausente, `n/a` ou `pendente` não usa detecção; cai direto em `verificar` + `testar` + `testes_extras`, como na tabela acima.
 - Comandos iguais em chaves diferentes (por exemplo, o mesmo script em `lint` e `test`) rodam uma vez só por etapa.
 
 Use o gerenciador indicado pelo lockfile (`pnpm-lock.yaml`, `yarn.lock`, `bun.lockb`, `uv.lock`, `poetry.lock`). Em monorepos com várias stacks, junte os comandos de cada uma.
@@ -66,7 +66,7 @@ O perfil contém:
 - `spec`, `escopo`, `registro` (o `EXECUCAO.md`), `base`, `prefixo`.
 - `convencoes`: lista dos arquivos de convenção encontrados.
 - `verificar`, `testar`, `testes_extras` (e quando se aplicam: ex. "bloco toca banco ou API"), `validar`.
-- `toolchain`: arquivo de versão, se houver (`.node-version`, `rust-toolchain.toml`, `.python-version`, `.tool-versions`, `go.mod`).
+- `toolchain`: arquivo de versão do runtime, se houver (`.node-version`, o arquivo do nvm, `rust-toolchain.toml`, `.python-version`, `.tool-versions`, `go.mod`).
 - `regras_dominio`: o texto da seção `## Regras de domínio` do `AGENTS.md`, sem os comentários HTML; repassado a implementadores e revisor.
 - `areas_sensiveis`: caminhos que sempre exigem o implementador pesado, vindos da spec ou dos arquivos de convenção.
 - `template_pr`: `.github/pull_request_template.md` (ou `docs/`/raiz) se existir.
