@@ -269,7 +269,7 @@ As chaves `test` e `validate` do perfil apontam para o mesmo `bash scripts/check
 | 1. `README.md` (pt-BR) | feito: o que o Lodge traz, instalação local e pelo GitHub, atualização, uso das cinco skills, contrato de comandos com a tabela de presets |
 | 2. Migração (seção do README) | feito: remoção das cópias globais em `~/.claude/skills/` e nota sobre o WatsonBrain como spec própria |
 | 3. Teste de ponta a ponta | **executado em 2026-12-07 — PASSOU** (roteiro abaixo; evidência na seção seguinte) |
-| 4. `plugin.json` em `1.0.0` | **mantido em `0.1.0`**: o teste de ponta a ponta não está verde |
+| 4. `plugin.json` em `1.0.0` | feito: `1.0.0` em `5153563`, depois do teste verde |
 
 ### Roteiro do teste de ponta a ponta (para execução manual)
 
@@ -441,13 +441,12 @@ Observação: os scripts `lint` e `test` do projeto de teste são stubs (`echo`)
 
 - Os comandos `/plugin marketplace add` e `/plugin install` não foram usados: o plugin carregou pelo `extraKnownMarketplaces` do `.claude/settings.json` (ver evidência acima).
 - Comandos de atualização no README (`/plugin marketplace update lodge` e a orientação pelo menu `/plugin`): ainda não conferidos na documentação do Claude Code.
-- Comandos de atualização no README (`/plugin marketplace update lodge` e a orientação pelo menu `/plugin`): não conferidos na documentação do Claude Code, pois o CLI não está disponível. O README já avisa que o comando pode variar.
 - `claude plugin validate`: não executado neste ambiente, onde o CLI `claude` não está disponível.
 
 ### Desvios
 
 - Carga do plugin pelo `extraKnownMarketplaces` do projeto de teste, e não por `/plugin install` (ver evidência). O resultado do teste vale para o fluxo de carga e de execução; a instalação pelo `/plugin` segue sem conferência.
-- `plugin.json` passa a `1.0.0` no commit seguinte a este registro, porque o teste de ponta a ponta passou (item 4).
+- `plugin.json` passou a `1.0.0` em `5153563`, porque o teste de ponta a ponta passou (item 4).
 - Nenhum desvio de conteúdo. A menção ao WatsonBrain fica só na seção de migração, como o bloco pede.
 
 ### Bloqueios
