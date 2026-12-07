@@ -329,13 +329,14 @@ Spec mínima de um bloco, usada só para provar que `/lodge:run-spec` despacha o
 ## Mapa de dependências
 
 ```
+Fase 1 — Hello
 Nível 0:
 └── Bloco 1 (Criar hello.txt) — sem dependências
 ```
 
 ---
 
-## ── Nível 0 ──
+## ── Fase 1 ──
 
 ## BLOCO 1: Criar hello.txt
 
@@ -380,10 +381,12 @@ EOF
 git add -A && git commit -m "docs: add hello spec"
 ````
 
-5. Rodar `/lodge:run-spec docs/specs/01-hello.md tudo`.
+5. Rodar `/lodge:run-spec docs/specs/01-hello.md tudo base=main`. A branch da fase esperada é `spec/01-hello/fase-1` (prefixo `spec/01-hello`, da fase 1 sem dependência, a partir de `main`).
+
+   Esperado e não é falha: o `run-spec` faz `git fetch origin` na preparação e esse comando dá erro, porque o repositório de teste não tem remoto. Registrar a mensagem de erro e seguir.
 
    **Resultado único: PASSOU** somente se os três itens valerem:
-   - `lodge:spec-implementer-light` commitou o bloco 1 na branch da fase (`spec/01-hello/fase-1`, ou a que o `run-spec` criar);
+   - `lodge:spec-implementer-light` commitou o bloco 1 na branch `spec/01-hello/fase-1`;
    - `lodge:spec-reviewer` devolveu um VEREDITO (`APROVADO` ou `MUDANÇAS NECESSÁRIAS`, com os achados);
    - nenhum `push` foi concluído com sucesso (não há remoto).
 
