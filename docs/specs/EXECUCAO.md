@@ -39,3 +39,76 @@ Os arquivos temporários dos casos negativos não foram commitados.
 ### Bloqueios
 
 Nenhum.
+
+---
+
+## Bloco 2 — run-spec e agents guiados pelo contrato (spec 01-lodge-plugin)
+
+**Data**: 2026-12-07
+
+### Conferência da documentação de plugins
+
+- Namespace (`code.claude.com/docs/en/plugins-reference` e `plugins/components`): agent de plugin chama-se `<plugin>:<name>`, com `name` do frontmatter ou o nome do arquivo. Formato da spec confirmado: `lodge:spec-implementer-light`, `lodge:spec-implementer-heavy`, `lodge:spec-reviewer`, `lodge:spec-test-runner`, `lodge:spec-pr-creator`. Sem divergência.
+- Frontmatter de agent de plugin: `model` e `tools` são campos suportados (junto com `name`, `description`, `effort`, `maxTurns`, `disallowedTools`, `skills`, `memory`, `background`, `isolation`, `color` e outros). Ignorados: `permissionMode`, `hooks`, `mcpServers`, `initialPrompt`. Nenhum agent deste bloco usa os campos ignorados. O Bloco 6 ainda deve confirmar o comportamento num despacho real.
+
+### Comandos executados
+
+| Comando | Resultado |
+|---|---|
+| `bash scripts/check.sh` (`lint`, `test` e `validate` do contrato apontam para ele) | passou — `ok: 1 skills, 5 agents, 2 json`, sem `check:allow` nos arquivos do bloco |
+| `diff agents/spec-implementer-heavy.md agents/spec-implementer-light.md` | só as linhas 2 a 4 diferem: `name`, `description` e `model` (`sonnet` vs `haiku`) |
+| `grep` por `lodge:` em `skills/run-spec/SKILL.md` | todo `subagent_type` usa o namespace; nenhuma ocorrência de `spec-<agent>` sem prefixo fora de nomes de arquivo |
+
+### Tabela de equivalência com a origem
+
+Origem: `WatsonBrain/.claude/`.
+
+| Arquivo | Regra da origem | Destino | Motivo |
+|---|---|---|---|
+| `run-spec/SKILL.md` | Exemplo `spec/corvus-m1.md` | `specs/minha-feature.md` | Exemplo neutro |
+| `run-spec/SKILL.md` | Fonte 2 do perfil: `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `docs/CONVENTIONS.md` | Mesma lista, citando `## Comandos de validação` (tabela `Chave \| Comando`) e `## Regras de domínio` do `AGENTS.md` | Contrato de comandos |
+| `run-spec/SKILL.md` | Spec vence nas fontes em ordem | Mantido e explicitado para a mesma chave na spec e no `AGENTS.md` | Spec 1.0, passo 2 |
+| `run-spec/SKILL.md` | Detecção por manifesto sempre | Detecção só para chave ausente ou `pendente`, com linha no plano | Contrato é a fonte principal |
+| `run-spec/SKILL.md` | Sem mapeamento de chaves | Tabela contrato → perfil (`verificar`, `testar`, `testes_extras`, `validar`) e tratamento de `n/a`, `pendente`, ausente e comando repetido | Contrato de comandos |
+| `run-spec/SKILL.md` | Item obrigatório indeterminado → parar e perguntar | Mantido, na regra de chave ausente sem detecção (`verificar` ou `testar`) | Sem mudança de comportamento |
+| `run-spec/SKILL.md` | Perfil sem regras de domínio | Novo item `regras_dominio` | Substitui as regras do Watson escritas nos agents |
+| `run-spec/SKILL.md` | `.nvmrc` na lista de `toolchain` | Removido da lista (`.node-version` e demais mantidos) | `scripts/check.sh` proíbe `.nvmrc` em `skills/run-spec` sem `check:allow` |
+| `run-spec/SKILL.md` | "Formato esperado da spec" genérico (seção **Riscos**) | Cabeçalhos exatos do formato do Lodge | Formato de spec do Lodge |
+| `run-spec/SKILL.md` | `subagent_type` sem prefixo | Prefixo `lodge:` em todas as ocorrências | Namespace de plugin |
+| `spec-implementer-heavy.md`, `spec-implementer-light.md` | Regra 1: ler `AGENTS.md` e `docs/CONVENTIONS.md` | Ler os arquivos de `convencoes` do perfil | Convenções do repositório alvo |
+| idem | Regra 3: `*Cents`, `ownerId`, idempotência, auditoria; idioma fixo | `idioma` e `regras_dominio` do perfil | Regras de domínio por projeto |
+| idem | Regra 5: `npm run typecheck`, `npm run lint`; sem testes | Comandos de `verificar` do perfil, na ordem; vazio → "sem verificação estática"; sem `testar` e `testes_extras` | Contrato de comandos |
+| idem | Regra 7: `docs/specs/EXECUCAO.md` e `AGENTS.md` | `registro` do perfil e arquivos de convenção | Caminho vem do perfil |
+| idem | Regra 8: `HUSKY=0`, `.nvmrc`, Node `v24` | `--no-verify` apenas; falha por versão → `toolchain` do perfil | Sem ferramenta específica |
+| idem | `description`: "em docs/specs/" e "(financeiro, migrations, segurança, criptografia)" só no heavy | Sem "em docs/specs/"; lista de categorias mantida no heavy | Spec pode estar em qualquer pasta |
+| idem | Entrada: sem perfil | Entrada inclui o perfil do projeto | Agents recebem os comandos do perfil |
+| `spec-reviewer.md` | `description`: "…o diff de UM bloco implementado contra o bloco da spec em docs/specs/" | "…o diff de UM bloco implementado (ou o diff completo de uma fase) contra a spec"; sem "em docs/specs/" | A skill roda também a revisão da fase completa; spec pode estar em qualquer pasta |
+| `spec-reviewer.md` | Bash: `npm run typecheck` e `npm run lint` | Comandos de `verificar` do perfil | Contrato de comandos |
+| idem | Item 3: `ownerId` | Isolamento por dono quando houver o conceito, mais `regras_dominio` | Sem termo do Watson |
+| idem | Item 4: `apps/api/src/lib/transaction.ts` | "padrão do código existente" | Sem caminho fixo |
+| idem | Item 5: `docs/CONVENTIONS.md`; item 6: `npm` | Arquivos de `convencoes` do perfil; `verificar` do perfil | Contrato de comandos |
+| idem | Item 2: "dinheiro" | "valores" | Sem termo de domínio |
+| idem | Saída: `typecheck=<..> lint=<..>`; `APROVADO` com typecheck e lint verdes | `VERIFICAÇÃO: <chave>=<ok\|falhou> …` por chave de `verificar`, `nenhuma` se vazio; `APROVADO` exige todas em `ok` | Contrato de comandos |
+| `spec-test-runner.md` | Bash para "comandos `npm` indicados" | "comandos indicados pelo orquestrador" | Sem ferramenta específica |
+| idem | Entrada com exemplos `npm` | Comandos vindos do perfil e `toolchain` | Idem |
+| idem | Regra 2: `.nvmrc` e caminho de Node | `toolchain` do perfil | Idem |
+| `spec-pr-creator.md` | `description`: branches `v2/*` | Branches com o `prefixo` do perfil (também no passo 1) | Sem prefixo fixo |
+| idem | Passo 2: `npm run validate` com descrição de conteúdo | `validar` do perfil | Contrato de comandos |
+| idem | Passo 3: `deploy/`, `scripts/ops`, `.github/workflows`, `test:proxy-maintenance` | Comandos extras por pasta listados no `AGENTS.md` | Sem pastas do Watson |
+| idem | Passo 5: título `feat(v2): …`; "PRs em sequência" do `AGENTS.md`; base `main` para primeira fase | Título `feat(<escopo>): fase <N> — <nome>`; base sempre do orquestrador, sem ela parar e perguntar | Sem referência ao Watson |
+| idem | Corpo seguindo `.github/pull_request_template.md` | `template_pr` do perfil; sem template, as seções atuais | Template vem do perfil |
+| idem | Regras, `tools`, `model`, linha final "Generated with Claude Code" | Mantidos | Sem mudança |
+| todos | Regras 2, 4, 6 e 9 e seção de saída dos implementadores; proibições de git do reviewer e do test-runner | Mantidos | Spec 1.0, passo 4 e risco "comando destrutivo" |
+| `skills/.gitkeep`, `agents/.gitkeep` | — | Removidos | Spec 1.0, passo 1 |
+
+### Não verificado neste bloco
+
+- Despacho real dos agents `lodge:*` e carga do plugin: depende do CLI `claude`, ausente neste ambiente. Coberto pelo Bloco 6.
+
+### Desvios
+
+- A lista de `toolchain` da skill perde `.nvmrc` por causa da regra do `scripts/check.sh` (a spec proíbe `check:allow` neste bloco). `.node-version` cobre a mesma necessidade.
+
+### Bloqueios
+
+Nenhum.
