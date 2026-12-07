@@ -1,0 +1,13 @@
+{
+  "name": "lodge",
+  "owner": {
+    "name": "Matheus Eidt"
+  },
+  "plugins": [
+    {
+      "name": "lodge",
+      "source": "./",
+      "description": "Fluxo de specs para o Claude Code: geração, endurecimento, execução por bloco, revisão e PR, com bootstrap de repositórios."
+    }
+  ]
+}

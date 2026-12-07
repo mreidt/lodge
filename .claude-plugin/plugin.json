@@ -1,0 +1,9 @@
+{
+  "name": "lodge",
+  "version": "0.1.0",
+  "description": "Fluxo de specs para o Claude Code: gerar, endurecer, rodar, revisar e abrir PR por bloco, e preparar repositórios com AGENTS.md.",
+  "author": {
+    "name": "Matheus Eidt"
+  },
+  "repository": "https://github.com/mreidt/lodge"
+}
