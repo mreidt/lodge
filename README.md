@@ -1,6 +1,25 @@
-# Lodge
+<p align="center">
+  <img src="docs/assets/logo.png" alt="Logo do Lodge: um castor" width="320">
+</p>
 
-Plugin do Claude Code com o fluxo de specs: gerar, endurecer, executar bloco a bloco, revisar o código pronto e preparar repositórios com `AGENTS.md`.
+<h1 align="center">Lodge</h1>
+
+<p align="center">Plugin do Claude Code com o fluxo de specs: gerar, endurecer, executar bloco a bloco, revisar o código pronto e preparar repositórios com <code>AGENTS.md</code>.</p>
+
+## O que é
+
+O Lodge transforma um pedido de feature em PRs revisados, com o mesmo método em qualquer repositório e em qualquer stack.
+
+- **Spec antes do código.** A spec é dividida em blocos pequenos e independentes. Cada bloco declara o problema, o estado atual do código, a solução, o risco e os critérios de aceite.
+- **Um bloco por vez, com revisão.** Cada bloco é implementado por um agent dimensionado pelo risco: Haiku nos de risco Baixo ou Médio, Sonnet nos de risco Alto. Depois, outro agent revisa o bloco contra a spec, em modo somente leitura. O bloco volta para correção até ser aprovado, e só então os testes rodam.
+- **Um PR por fase.** Fases dependentes viram PRs empilhados. O merge fica sempre com um humano.
+- **Comandos de validação explícitos.** Os comandos vêm de um contrato no `AGENTS.md` de cada repositório e não são escritos no texto dos agents.
+
+```
+pedido ─▶ spec-generator ─▶ spec-hardener ─▶ run-spec ─▶ PR por fase ─▶ post-implementation-review
+                                              │
+                               implementar ─▶ revisar ─▶ testar   (por bloco, até aprovar)
+```
 
 ## O que o Lodge traz
 
