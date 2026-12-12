@@ -545,3 +545,28 @@ Nenhum.
 Nenhum.
 
 ---
+
+## Bloco 4 — Modo headless no spec-hardener (spec 02-revisao-headless)
+
+**Data**: 2026-12-12
+
+### Comandos executados
+
+| Comando | Resultado |
+|---|---|
+| `bash scripts/check.sh` | passou — `ok: 5 skills, 6 agents, 7 json` |
+
+### Não verificado neste bloco
+
+- Despacho real de `lodge:spec-reviewer-heavy` e o fallback para Sonnet: depende do CLI `claude` e fica para a verificação de ponta a ponta.
+- Execução do modo headless com `claude -p`: não executada neste bloco.
+
+### Desvios
+
+- Nenhum desvio de conteúdo. A seção `## Modo headless` foi inserida antes da Etapa 1, e a Etapa 1 e a oferta final da Etapa 5 ficaram condicionadas ao modo.
+
+### Bloqueios
+
+Nenhum.
+
+---
