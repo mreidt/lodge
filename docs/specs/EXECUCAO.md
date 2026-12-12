@@ -570,3 +570,49 @@ Nenhum.
 Nenhum.
 
 ---
+
+## Bloco 5 — Documentação, verificação estrutural e versão 1.1.0 (spec 02-revisao-headless)
+
+**Data**: 2026-12-12
+
+### Conferência do estado atual
+
+- `README.md`: seções "Uso" e "Contrato de comandos" existem como citado; sem menção ao modo headless antes deste bloco.
+- `scripts/check.sh`: itens 1 a 5 como citado, saída `arquivo:linha: motivo`, saída 1 em falha.
+- `.claude-plugin/plugin.json`: `"version": "1.0.0"` como citado. `marketplace.json` não tem campo de versão, então não há o que subir nele.
+- Sem divergência em relação à spec.
+
+### Arquivos alterados
+
+- `README.md`: seção `## Modo headless` depois de "Uso", com os dois comandos, o ciclo do chamador, o link para `docs/headless.md`, a responsabilidade do chamador e a nota sobre o `.gitignore` do `saida`. Linha de `check.sh` em "Desenvolvimento" atualizada com o item 6.
+- `scripts/check.sh`: item 6. Verifica a existência de `docs/headless.md`, `schemas/result.schema.json` e `agents/spec-reviewer-heavy.md`. Para cada `schemas/examples/*.json`, verifica campos obrigatórios (do `required` do schema, no topo e em cada achado), `schema_version == 1`, enums de `kind`, `verdict`, `severity` e `error.code` (lidos do próprio schema), `error` nulo se e só se `verdict != error`, `blocking` igual a `severity in [critical, high]` e as regras de `approved` (sem achado bloqueante) e `changes_requested` (ao menos um bloqueante). A regra de `approved` e de `changes_requested` só vale para vereditos não-`error`, como pede a nota do Bloco 1.
+- `.claude-plugin/plugin.json`: `"version": "1.1.0"`.
+- `docs/specs/EXECUCAO.md`: este registro.
+
+### Comandos executados
+
+| Comando | Resultado |
+|---|---|
+| `bash -n scripts/check.sh` | passou |
+| `bash scripts/check.sh` (exemplos commitados) | passou — `ok: 5 skills, 6 agents, 7 json` |
+| Teste negativo do item 6, com três exemplos inválidos temporários em `schemas/examples/zz-neg-*.json` (não commitados): `approved` com achado crítico bloqueante; `verdict: error` com `error` nulo; `changes_requested` com `blocking` falso num achado `critical` e sem nenhum bloqueante | falhou com saída 1 e as linhas `schemas/examples/zz-neg-approved.json:4: approved com achado bloqueante`, `schemas/examples/zz-neg-error.json:18: verdict error exige error não nulo`, `schemas/examples/zz-neg-severity.json:15: blocking deve ser true só para critical e high (achado C1)` e `schemas/examples/zz-neg-severity.json:4: changes_requested sem achado bloqueante` |
+| Remoção dos três exemplos temporários e nova execução de `bash scripts/check.sh` | passou — `ok: 5 skills, 6 agents, 7 json` |
+| `jq empty` em `.claude-plugin/plugin.json` | passou |
+
+### Não verificado neste bloco
+
+- Execução real de `claude -p "/lodge:spec-hardener headless ..."` e de `claude -p "/lodge:post-implementation-review headless ..."`: não executada neste bloco. O CLI `claude` existe no ambiente, mas a execução chama o modelo e grava arquivos no repositório, então fica para a verificação de ponta a ponta.
+- Despacho real de `lodge:spec-reviewer-heavy` com `model: opus` e o fallback para Sonnet: idem.
+- Renderização da seção do README no GitHub e no marketplace: não conferida.
+
+### Desvios
+
+- O critério de `changes_requested` (ao menos um achado bloqueante) não estava explícito no item 5.2, mas está em `docs/headless.md` e em `schemas/result.schema.json`. Foi incluído na checagem por ser a mesma invariante do contrato.
+- `check.sh` lê campos obrigatórios e enums de `schemas/result.schema.json`, em vez de repeti-los no script, para não haver duas fontes.
+- Commit feito com `git add` de caminhos explícitos, em vez do `git add -A` do passo 0, conforme as regras do perfil. A mensagem é a do passo 0.
+
+### Bloqueios
+
+Nenhum.
+
+---
