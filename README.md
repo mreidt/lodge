@@ -49,6 +49,27 @@ Para o marketplace do GitHub, a atualização traz a versão publicada na branch
 3. Execute com `/lodge:run-spec <caminho-da-spec>`, informando a fase ou a spec inteira.
 4. Ao terminar um bloco ou uma fase, revise o código com `/lodge:post-implementation-review` quando quiser uma segunda leitura.
 
+## Modo headless
+
+`spec-hardener` e `post-implementation-review` rodam sem humano na conversa quando os argumentos contêm `headless`. Um chamador (por exemplo, um orquestrador que usa `claude -p`) lê só o JSON de resultado, gravado no caminho `saida`:
+
+```
+claude -p "/lodge:spec-hardener headless spec=docs/specs/02-foo.md"
+claude -p "/lodge:post-implementation-review headless base=main spec=docs/specs/02-foo.md rodada=1 max_rodadas=3"
+```
+
+Ciclo recomendado para o chamador, na branch do PR:
+
+1. revisar o PR;
+2. com `fix_spec_path`, implementar a spec de correção na mesma branch, com o mecanismo do próprio chamador;
+3. fazer push;
+4. revisar de novo com `rodada+1`;
+5. ao receber `round_limit_reached` ou `error`, escalar para um humano.
+
+O contrato completo (argumentos, regras, códigos de erro e invariantes do JSON) está em [`docs/headless.md`](docs/headless.md). O schema do resultado está em `schemas/result.schema.json`, com exemplos em `schemas/examples/`.
+
+Push, comentários no PR e merge são responsabilidade do chamador: as skills nunca fazem nenhum dos três. O diretório de `saida` (padrão `.lodge/`) deve estar no `.gitignore` do repositório alvo, para o JSON nunca ser commitado.
+
 ## Contrato de comandos
 
 O `run-spec` não adivinha comandos de validação. Ele lê, nesta ordem:
@@ -99,6 +120,6 @@ Repositórios que têm cópia local de `run-spec` e dos agents `spec-*` (caso do
 
 ## Desenvolvimento
 
-- `scripts/check.sh` faz a verificação estrutural: JSON válido, frontmatter e nome de skills e agents, termos proibidos e marcadores de template. Dependência: `jq`.
+- `scripts/check.sh` faz a verificação estrutural: JSON válido, frontmatter e nome de skills e agents, termos proibidos, marcadores de template e as invariantes dos exemplos do contrato headless. Dependência: `jq`.
 - Convenções do repositório: `AGENTS.md`.
 - Specs em `docs/specs/`, registro de execução em `docs/specs/EXECUCAO.md`.
