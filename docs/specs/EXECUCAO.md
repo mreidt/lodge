@@ -452,3 +452,29 @@ Observação: os scripts `lint` e `test` do projeto de teste são stubs (`echo`)
 ### Bloqueios
 
 - Nenhum. O teste de ponta a ponta foi executado pelo dono e passou.
+
+---
+
+## Bloco 2 — Agent spec-reviewer-heavy em Opus (spec 02-revisao-headless)
+
+**Data**: 2026-12-12
+
+### Comandos executados
+
+| Comando | Resultado |
+|---|---|
+| `bash scripts/check.sh` | passou — `ok: 5 skills, 6 agents, 2 json` |
+
+### Não verificado neste bloco
+
+- Despacho real do agent `lodge:spec-reviewer-heavy` com `model: opus` e a sobrescrita `model: sonnet`: depende do CLI `claude` e fica para a verificação de ponta a ponta.
+
+### Desvios
+
+- Severidades `medium` e `low` mapeadas para as letras `M` e `B` no formato de saída. A spec nomeia só `C` e `A`.
+
+### Bloqueios
+
+Nenhum.
+
+---
