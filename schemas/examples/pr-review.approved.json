@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "kind": "pr_review",
+  "verdict": "approved",
+  "round": 1,
+  "max_rounds": 3,
+  "round_limit_reached": false,
+  "model": "opus",
+  "model_fallback": false,
+  "spec_path": "docs/specs/02-revisao-headless.md",
+  "base": "main",
+  "head": "3f9c2a1",
+  "findings": [
+    {
+      "id": "M1",
+      "severity": "medium",
+      "blocking": false,
+      "file": "docs/headless.md",
+      "line": 12,
+      "title": "Texto de ajuda pouco claro",
+      "description": "A tabela de argumentos não diz o que acontece com valor inválido.",
+      "fix": "Acrescentar uma frase remetendo a invalid_arguments."
+    }
+  ],
+  "fix_spec_path": null,
+  "hardened_spec_path": null,
+  "commits": [],
+  "summary": "Revisão do PR aprovada. Há um achado médio não bloqueante na documentação do contrato.",
+  "error": null
+}
