@@ -27,11 +27,13 @@ pedido ─▶ spec-generator ─▶ spec-hardener ─▶ run-spec ─▶ PR por 
 |---|---|---|
 | `lodge-repo` | `/lodge:lodge-repo` | Prepara um repositório: detecta as stacks pelos manifestos e gera `AGENTS.md`, `CLAUDE.md`, `docs/specs/EXECUCAO.md` e `.claude/settings.json`. Em repositório vazio, sugere a stack pelo objetivo do projeto e gera uma spec de scaffold. |
 | `spec-generator` | `/lodge:spec-generator` | Analisa o código e os pedidos de feature e produz uma spec dividida em blocos independentes, com dependências e paralelismo. |
-| `spec-hardener` | `/lodge:spec-hardener` | Faz uma segunda passada numa spec recém-gerada: confere cada bloco contra o código real e aponta lacunas. |
+| `spec-hardener` | `/lodge:spec-hardener` | Faz uma segunda passada numa spec recém-gerada: confere cada bloco contra o código real e aponta lacunas. Aceita modo `headless`. |
 | `run-spec` | `/lodge:run-spec` | Executa uma fase ou a spec inteira bloco a bloco, com implementador, revisor e loop de correção até aprovação. |
-| `post-implementation-review` | `/lodge:post-implementation-review` | Revisa o código que um agente escreveu depois de implementar uma spec ou um trabalho ad hoc, e pode gerar uma spec de correção. |
+| `post-implementation-review` | `/lodge:post-implementation-review` | Revisa o código que um agente escreveu depois de implementar uma spec ou um trabalho ad hoc, e pode gerar uma spec de correção. Aceita modo `headless`. |
 
 Agents usados pelo `run-spec`: `spec-implementer-light` (Haiku, risco Baixo ou Médio), `spec-implementer-heavy` (Sonnet, risco Alto), `spec-reviewer` (Sonnet, somente leitura), `spec-test-runner` (Haiku, somente leitura) e `spec-pr-creator` (Haiku).
+
+Agent usado pelo `spec-hardener` e pelo `post-implementation-review`: `spec-reviewer-heavy` (Opus, somente leitura). É a revisão final da spec ou do PR. Com `modelo=sonnet`, roda em Sonnet; se a chamada em Opus falhar, repete uma vez em Sonnet.
 
 ## Instalação
 
