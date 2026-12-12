@@ -17,6 +17,35 @@ Esta skill faz parte do fluxo do Lodge: sua entrada costuma vir de `/lodge:spec-
 2. **Rode esta skill**: revisão profunda, verificação contra o código e reescrita.
 3. A spec final vai para o agente implementador, via `/lodge:run-spec`.
 
+## Modo headless
+
+O modo headless liga quando os argumentos da skill contêm a palavra `headless`. Antes de qualquer passo, leia o contrato comum em `<diretório base da skill>/../../docs/headless.md`: argumentos, regras, códigos de erro e formato do resultado (`schemas/result.schema.json`). Quem chama lê só o JSON de resultado; o resumo no chat é para leitura humana.
+
+Argumento próprio: `spec=<caminho>` (obrigatório), relativo à raiz do repositório. Os demais (`saida`, `rodada`, `max_rodadas`, `modelo`) seguem o contrato.
+
+Fluxo:
+
+1. **Preparar**: apague o arquivo de `saida`, se existir. Depois valide, sem perguntar:
+   - `spec` ausente, argumento malformado ou fora da faixa → `invalid_arguments`;
+   - caminho de spec inexistente → `spec_not_found`;
+   - árvore suja (regra 6 do contrato) → `dirty_worktree`.
+2. **Análise (etapas 2 e 3)**: chame o agent com `subagent_type: "lodge:spec-reviewer-heavy"`, passando `alvo=spec`, o caminho da spec e os arquivos de convenção do repositório (`AGENTS.md`, `CLAUDE.md`, quando existirem). Com `modelo=sonnet`, passe também `model: "sonnet"`.
+   - Se a chamada falhar (erro do tool, cota ou indisponibilidade) ou voltar sem a linha `FIM`, repita **uma vez** com `model: "sonnet"` e marque `model_fallback: true`.
+   - Se a segunda chamada também falhar → `reviewer_unavailable`.
+   - A sessão principal confere cada achado no código atual antes de aplicá-lo. Achado que não se confirma no código é descartado (regra de alto sinal).
+3. **Reescrita (etapa 4)**: sobrescreva a spec conforme a etapa 4. Se o conteúdo mudou em relação ao `HEAD`, faça `git add <caminho da spec>` e `git commit -m "docs(specs): harden <slug>"`, com `<slug>` igual ao nome do arquivo sem `.md` (por exemplo `02-revisao-headless`). Falha do commit → `commit_failed`. Sem mudança, não há commit. Nunca inclua outros arquivos.
+4. **Veredito**, a partir da "Confiança" da etapa 5:
+
+   | Confiança | `verdict` | `findings` |
+   |---|---|---|
+   | Pronta para implementar | `approved` | cada mudança aplicada vira um achado `medium` com `blocking: false` (ou lista vazia, se não houve mudança) |
+   | Pronta com questões em aberto | `changes_requested` | cada questão em aberto vira um achado `high` |
+   | Não pronta — precisa de decisão humana | `changes_requested` | cada decisão pendente vira um achado `critical` |
+
+   O que a reescrita já corrigiu não bloqueia, porque já está na spec. Só bloqueia o que exige decisão humana. Em cada achado, `file` é o caminho da spec, `line` é `null` salvo quando o trecho for localizável, e `fix` descreve a ação necessária.
+5. **Rodadas**: se o veredito for `changes_requested` e `rodada == max_rodadas`, marque `round_limit_reached: true`. A reescrita é aplicada mesmo assim.
+6. **Resultado**: escreva o JSON conforme a regra 3 do contrato, com `kind: "spec_review"`, `spec_path` (caminho da spec), `base: null`, `head` (hash curto do `HEAD` ao final), `hardened_spec_path` (caminho da spec se mudou, senão `null`), `fix_spec_path: null`, `commits` (com o hash do commit da skill, ou lista vazia), `summary` (uma linha) e `error` (`null`, ou o objeto de erro). Não faça a oferta final de percorrer um bloco.
+
 ## Etapa 1: localizar a spec
 
 Identifique qual spec endurecer:
@@ -24,6 +53,8 @@ Identifique qual spec endurecer:
 - Se o usuário citar um arquivo (por exemplo `docs/specs/01-foo.md`), use esse.
 - Se uma spec acabou de ser gerada nesta sessão, use a mais recente.
 - Se não estiver claro, liste os arquivos em `docs/specs/` e pergunte.
+
+No modo headless, use o argumento `spec`; nunca pergunte.
 
 Leia a spec inteira com atenção. Entenda cada bloco, cada mudança proposta e cada critério de aceite.
 
@@ -254,4 +285,4 @@ Depois de escrever a spec, apresente um **Resumo final** ao usuário **no chat**
 
 Se a spec tiver questões em aberto que dependem de decisão humana (por exemplo, uma escolha arquitetural que o usuário precisa fazer), liste-as como itens sob "Questões em aberto:", de forma explícita. Isso cabe nas 150 palavras.
 
-Depois do resumo, ofereça percorrer um bloco específico em detalhe, se o usuário quiser.
+No modo interativo, depois do resumo, ofereça percorrer um bloco específico em detalhe, se o usuário quiser. No modo headless, não faça essa oferta.

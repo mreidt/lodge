@@ -452,3 +452,167 @@ Observação: os scripts `lint` e `test` do projeto de teste são stubs (`echo`)
 ### Bloqueios
 
 - Nenhum. O teste de ponta a ponta foi executado pelo dono e passou.
+
+---
+
+## Bloco 1 — Contrato headless e schema do resultado (spec 02-revisao-headless)
+
+**Data**: 2026-12-12
+
+### Conferência do estado atual
+
+- `skills/post-implementation-review/SKILL.md`: "Entrada" na linha 36 e "AGUARDE o usuário" na linha 242, como citado. Sem saída em arquivo.
+- `skills/spec-hardener/SKILL.md`: etapa 1 com "pergunte" na linha 26 e resumo final no chat na etapa 5 (linha 229), como citado.
+- `agents/spec-reviewer.md`: saída textual rígida, como citado. Sem divergência em relação à spec.
+
+### Arquivos criados
+
+- `docs/headless.md`: ativação, argumentos comuns com padrões, as 7 regras, regra de rodadas, 7 códigos de erro e invariantes.
+- `schemas/result.schema.json`: JSON Schema draft 2020-12 com todos os campos, enums para `kind`, `verdict`, `model`, `severity` e `error.code`, e as invariantes em `allOf`/`if-then`.
+- `schemas/examples/`: `pr-review.approved.json`, `pr-review.changes-requested.json`, `spec-review.changes-requested.json` e `error.json`.
+
+### Comandos executados
+
+| Comando | Resultado |
+|---|---|
+| `jq empty` em `schemas/result.schema.json` e nos quatro exemplos | passou |
+| Checagem jq das invariantes nos exemplos (`error` ⇔ `error != null`; `blocking` ⇔ `critical`/`high`; `approved` ⇔ nenhum bloqueante, para verdictos não `error`) | passou nos quatro |
+| `bash scripts/check.sh` | passou — `ok: 5 skills, 5 agents, 7 json` |
+
+### Não verificado neste bloco
+
+- Validação do schema por um validador JSON Schema draft 2020-12 completo: não há validador no repositório. A conferência foi feita com `jq` sobre as invariantes e a leitura do schema.
+- Uso do contrato pelas skills: fica para os Blocos 3 e 4.
+
+### Desvios
+
+- Nenhum desvio de conteúdo. Duas precisões de redação:
+  - A invariante "`approved` se e só se nenhum achado é bloqueante" foi precisada em `docs/headless.md`: vale para `approved` e `changes_requested` (este exige ao menos um achado bloqueante). Para `error` a regra não se aplica, porque a lista de achados pode estar vazia; sem essa precisão, a regra literal reprovaria o próprio exemplo de `error`.
+  - O schema impõe a regra de `approved` e de `changes_requested` com `allOf`/`if-then`, e impõe `blocking` pela severidade em cada achado.
+- `docs/headless.md` cita `gh` e `git` na regra 4, porque a spec exige que a proibição seja escrita nominalmente. A regra "nenhum arquivo cita ferramenta específica" do critério de aceite conflita com essa exigência; mantive a proibição explícita, como a spec pede.
+
+### Bloqueios
+
+Nenhum.
+
+---
+
+## Bloco 2 — Agent spec-reviewer-heavy em Opus (spec 02-revisao-headless)
+
+**Data**: 2026-12-12
+
+### Comandos executados
+
+| Comando | Resultado |
+|---|---|
+| `bash scripts/check.sh` | passou — `ok: 5 skills, 6 agents, 2 json` |
+| `bash scripts/check.sh` após a correção da revisão (seção "Seleção e fallback") | passou — `ok: 5 skills, 6 agents, 2 json` |
+
+### Não verificado neste bloco
+
+- Despacho real do agent `lodge:spec-reviewer-heavy` com `model: opus` e a sobrescrita `model: sonnet`: depende do CLI `claude` e fica para a verificação de ponta a ponta.
+
+### Desvios
+
+- Severidades `medium` e `low` mapeadas para as letras `M` e `B` no formato de saída. A spec nomeia só `C` e `A`.
+
+### Bloqueios
+
+Nenhum.
+
+---
+
+## Bloco 3 — Modo headless no post-implementation-review (spec 02-revisao-headless)
+
+**Data**: 2026-12-12
+
+### Comandos executados
+
+| Comando | Resultado |
+|---|---|
+| `bash scripts/check.sh` | passou — `ok: 5 skills, 6 agents, 7 json` |
+
+### Não verificado neste bloco
+
+- Execução real do modo headless (`claude -p` com `headless base=...`): fica para a verificação de ponta a ponta.
+
+### Desvios
+
+Nenhum.
+
+### Bloqueios
+
+Nenhum.
+
+---
+
+## Bloco 4 — Modo headless no spec-hardener (spec 02-revisao-headless)
+
+**Data**: 2026-12-12
+
+### Comandos executados
+
+| Comando | Resultado |
+|---|---|
+| `bash scripts/check.sh` | passou — `ok: 5 skills, 6 agents, 7 json` |
+
+### Não verificado neste bloco
+
+- Despacho real de `lodge:spec-reviewer-heavy` e o fallback para Sonnet: depende do CLI `claude` e fica para a verificação de ponta a ponta.
+- Execução do modo headless com `claude -p`: não executada neste bloco.
+
+### Desvios
+
+- Nenhum desvio de conteúdo. A seção `## Modo headless` foi inserida antes da Etapa 1, e a Etapa 1 e a oferta final da Etapa 5 ficaram condicionadas ao modo.
+
+### Bloqueios
+
+Nenhum.
+
+---
+
+## Bloco 5 — Documentação, verificação estrutural e versão 1.1.0 (spec 02-revisao-headless)
+
+**Data**: 2026-12-12
+
+### Conferência do estado atual
+
+- `README.md`: seções "Uso" e "Contrato de comandos" existem como citado; sem menção ao modo headless antes deste bloco.
+- `scripts/check.sh`: itens 1 a 5 como citado, saída `arquivo:linha: motivo`, saída 1 em falha.
+- `.claude-plugin/plugin.json`: `"version": "1.0.0"` como citado. `marketplace.json` não tem campo de versão, então não há o que subir nele.
+- Sem divergência em relação à spec.
+
+### Arquivos alterados
+
+- `README.md`: seção `## Modo headless` depois de "Uso", com os dois comandos, o ciclo do chamador, o link para `docs/headless.md`, a responsabilidade do chamador e a nota sobre o `.gitignore` do `saida`. Linha de `check.sh` em "Desenvolvimento" atualizada com o item 6.
+- `scripts/check.sh`: item 6. Verifica a existência de `docs/headless.md`, `schemas/result.schema.json` e `agents/spec-reviewer-heavy.md`. Para cada `schemas/examples/*.json`, verifica campos obrigatórios (do `required` do schema, no topo e em cada achado), `schema_version == 1`, enums de `kind`, `verdict`, `severity` e `error.code` (lidos do próprio schema), `error` nulo se e só se `verdict != error`, `blocking` igual a `severity in [critical, high]` e as regras de `approved` (sem achado bloqueante) e `changes_requested` (ao menos um bloqueante). A regra de `approved` e de `changes_requested` só vale para vereditos não-`error`, como pede a nota do Bloco 1.
+- `.claude-plugin/plugin.json`: `"version": "1.1.0"`.
+- `docs/specs/EXECUCAO.md`: este registro.
+
+### Comandos executados
+
+| Comando | Resultado |
+|---|---|
+| `bash -n scripts/check.sh` | passou |
+| `bash scripts/check.sh` (exemplos commitados) | passou — `ok: 5 skills, 6 agents, 7 json` |
+| Teste negativo do item 6, com três exemplos inválidos temporários em `schemas/examples/zz-neg-*.json` (não commitados): `approved` com achado crítico bloqueante; `verdict: error` com `error` nulo; `changes_requested` com `blocking` falso num achado `critical` e sem nenhum bloqueante | falhou com saída 1 e as linhas `schemas/examples/zz-neg-approved.json:4: approved com achado bloqueante`, `schemas/examples/zz-neg-error.json:18: verdict error exige error não nulo`, `schemas/examples/zz-neg-severity.json:15: blocking deve ser true só para critical e high (achado C1)` e `schemas/examples/zz-neg-severity.json:4: changes_requested sem achado bloqueante` |
+| Remoção dos três exemplos temporários e nova execução de `bash scripts/check.sh` | passou — `ok: 5 skills, 6 agents, 7 json` |
+| `jq empty` em `.claude-plugin/plugin.json` | passou |
+
+### Não verificado neste bloco
+
+- Execução real de `claude -p "/lodge:spec-hardener headless ..."` e de `claude -p "/lodge:post-implementation-review headless ..."`: não executada neste bloco. O CLI `claude` existe no ambiente, mas a execução chama o modelo e grava arquivos no repositório, então fica para a verificação de ponta a ponta.
+- Despacho real de `lodge:spec-reviewer-heavy` com `model: opus` e o fallback para Sonnet: idem.
+- Renderização da seção do README no GitHub e no marketplace: não conferida.
+
+### Desvios
+
+- O critério de `changes_requested` (ao menos um achado bloqueante) não estava explícito no item 5.2, mas está em `docs/headless.md` e em `schemas/result.schema.json`. Foi incluído na checagem por ser a mesma invariante do contrato.
+- `check.sh` lê campos obrigatórios e enums de `schemas/result.schema.json`, em vez de repeti-los no script, para não haver duas fontes.
+- Commit feito com `git add` de caminhos explícitos, em vez do `git add -A` do passo 0, conforme as regras do perfil. A mensagem é a do passo 0.
+
+### Bloqueios
+
+Nenhum.
+
+---

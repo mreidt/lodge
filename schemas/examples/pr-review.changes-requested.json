@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "kind": "pr_review",
+  "verdict": "changes_requested",
+  "round": 1,
+  "max_rounds": 3,
+  "round_limit_reached": false,
+  "model": "opus",
+  "model_fallback": true,
+  "spec_path": "docs/specs/02-revisao-headless.md",
+  "base": "main",
+  "head": "7d41b08",
+  "findings": [
+    {
+      "id": "C1",
+      "severity": "critical",
+      "blocking": true,
+      "file": "skills/post-implementation-review/SKILL.md",
+      "line": 242,
+      "title": "Pergunta ao usuário no modo headless",
+      "description": "A linha de aguardar o usuário continua valendo quando a skill roda sem humano, e a execução trava.",
+      "fix": "Condicionar a pausa ao modo interativo e seguir direto para a geração da spec de correção no modo headless."
+    }
+  ],
+  "fix_spec_path": "docs/specs/03-fix-revisao-headless.md",
+  "hardened_spec_path": null,
+  "commits": ["9b01e5c"],
+  "summary": "Revisão reprovada com um achado crítico bloqueante. Spec de correção gerada e commitada na branch do PR.",
+  "error": null
+}

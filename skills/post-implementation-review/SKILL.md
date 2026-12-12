@@ -45,6 +45,43 @@ A skill precisa saber O QUE revisar. O usuário informa uma das opções:
 
 ---
 
+## Modo headless
+
+Ativado quando os argumentos contêm a palavra `headless`. Sem ela, nada desta seção vale e o fluxo interativo segue intacto. O contrato completo está em `<diretório base da skill>/../../docs/headless.md`; leia-o antes de começar. Em resumo, as regras 1 a 6:
+
+1. Nunca perguntar: todo ponto que pergunta vira código de erro ou segue regra documentada.
+2. Ao iniciar, apagar o arquivo de `saida` (padrão `.lodge/result.json`).
+3. Sempre terminar escrevendo o JSON, inclusive em erro: escrever num temporário no mesmo diretório e renomear com `mv`.
+4. Proibido empurrar branch, usar o cliente de PR, fazer merge, trocar de branch, `--no-verify`, `--amend` e `reset`.
+5. Commitar só o que a skill criou, com `git add <caminhos>` explícito, nunca `-A`. O `saida` e o diretório dele nunca são commitados.
+6. Árvore suja no início (`git status --porcelain` com qualquer entrada fora do diretório de `saida`) → `dirty_worktree`, sem fazer nada.
+
+Argumentos comuns (`saida`, `rodada`, `max_rodadas`, `modelo`) estão no contrato. Argumentos próprios desta skill:
+
+- `base=<ref>` (obrigatório): branch ou commit contra o qual o diff é calculado.
+- `spec=<caminho>` (opcional): spec implementada, usada para conferir completude.
+
+### Fluxo headless
+
+1. **Preparar**: apagar o `saida` antigo e validar os argumentos.
+   - `base` ausente, ou `rodada`/`max_rodadas` inválidos (inclui `rodada > max_rodadas`) → `invalid_arguments`.
+   - `git rev-parse --verify <base>` falha → `base_not_found`.
+   - `spec` informada e inexistente → `spec_not_found`.
+   - Árvore suja → `dirty_worktree`.
+2. **Escopo**: `<base>...HEAD`. Monte o manifesto de mudanças da etapa 1 sem perguntas.
+3. **Contexto de rodadas**: liste as specs de correção já commitadas na branch com `git log <base>..HEAD --diff-filter=A --name-only --format= -- 'docs/specs/*-fix-*.md'`.
+4. **Revisão**: chame `subagent_type: "lodge:spec-reviewer-heavy"` com `alvo=pr`, `base`, `spec`, as convenções do repositório e as specs de correção anteriores. Com `modelo=sonnet`, passe a sobrescrita `model: "sonnet"`. Se a chamada em Opus falhar (erro do tool, cota ou indisponibilidade) ou voltar sem a linha `FIM`, repita **uma vez** com `model: "sonnet"` e marque `model_fallback: true`. Se a segunda também falhar → `reviewer_unavailable`. Converta cada linha de achado em um item de `findings` (`critical` e `high` são `blocking: true`; `medium` e `low`, `false`).
+5. **Sem espera**: a etapa 4 imprime os achados no chat e segue direto.
+6. **Decidir**:
+   - Nenhum achado bloqueante → `approved`. Achados médios e baixos ficam em `findings`, sem spec de correção.
+   - Com bloqueantes e `rodada < max_rodadas` → etapa 5 automática, **só com os achados bloqueantes**. A spec de correção ganha, no cabeçalho, `**Origem**: revisão headless, rodada <N> de <M>` e, se houver, `**Spec original**: <spec>`. `<NN>` é o próximo número livre em `docs/specs/`, contando os arquivos da árvore de trabalho. Commit: `git add <spec de correção> && git commit -m "docs(specs): add fix spec for <slug>"`. Falha → `commit_failed`. Resultado: `changes_requested` com `fix_spec_path`.
+   - Com bloqueantes e `rodada == max_rodadas` → `changes_requested` com `round_limit_reached: true`, sem spec de correção.
+7. **Resultado**: escreva o JSON com `kind: "pr_review"` e `head` = `git rev-parse HEAD` depois do eventual commit. Qualquer falha não prevista termina com `internal`.
+
+Sem `spec`, a intenção da implementação vem das mensagens de commit de `<base>..HEAD`, e isso fica registrado no `summary`. A etapa 6 (tickets) nunca roda no modo headless.
+
+---
+
 ## Fluxo de trabalho
 
 ### Etapa 1: identificar o que mudou (ÁRVORE DE TRABALHO PRIMEIRO)
@@ -239,7 +276,7 @@ Para cada problema encontrado, classifique:
 - Faltando: {lista dos critérios não atendidos}
 ```
 
-**AGUARDE o usuário revisar os achados antes de gerar correções.**
+**AGUARDE o usuário revisar os achados antes de gerar correções.** No modo headless, siga a seção Modo headless em vez de aguardar.
 
 ### Etapa 5: gerar a spec de correção
 
@@ -261,7 +298,7 @@ Se há problemas CRÍTICOS ou ALTOS (ou se o usuário quer correções também p
 
 ### Etapa 6: integração com tickets (só se o usuário pedir)
 
-Só se o usuário pedir:
+Só se o usuário pedir: (nunca no modo headless)
 
 1. Mapeie cada bloco de correção para um item do sistema de tickets que ele indicar.
 2. Os blocos recebem uma marcação que os identifica como `CORREÇÃO:{ImplementaçãoOriginal}`.
@@ -322,7 +359,7 @@ Quando há uma spec para comparar:
 
 Quando o agente fez algo a partir de uma conversa, sem spec formal:
 
-- Pergunte ao usuário qual era a intenção.
+- Pergunte ao usuário qual era a intenção. No modo headless não pergunta: sem `spec`, a intenção vem das mensagens de commit de `<base>..HEAD`, registrado no `summary`.
 - Foco maior em risco de integração e de regressão.
 - Atenção extra a escopo que cresceu sem combinação.
 
@@ -330,7 +367,7 @@ Quando o agente fez algo a partir de uma conversa, sem spec formal:
 
 ## Regras de segurança
 
-1. **NUNCA gere correções sem apresentar os achados antes**: o usuário precisa ver o que foi encontrado e decidir o que corrigir.
+1. **NUNCA gere correções sem apresentar os achados antes**: o usuário precisa ver o que foi encontrado e decidir o que corrigir. Exceção: no modo headless os achados vão para o JSON e só os bloqueantes geram correção.
 2. **Seja específico com evidências**: sempre mostre o código real, o caminho do arquivo e o número da linha. "Pode haver um problema" não serve. "A linha 47 de `servico.ext` faz `catch` vazio e silencia falhas de migração" serve.
 3. **Confira o seu trabalho**: antes de reportar um problema, verifique que ele é real. Leia o código ao redor: pode haver um motivo para aquele padrão.
 4. **Não grite lobo à toa**: se a implementação parece sólida, diga isso. Nem toda revisão precisa achar problemas. Uma revisão limpa é informação valiosa.
