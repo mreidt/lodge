@@ -521,3 +521,27 @@ Nenhum.
 Nenhum.
 
 ---
+
+## Bloco 3 — Modo headless no post-implementation-review (spec 02-revisao-headless)
+
+**Data**: 2026-12-12
+
+### Comandos executados
+
+| Comando | Resultado |
+|---|---|
+| `bash scripts/check.sh` | passou — `ok: 5 skills, 6 agents, 7 json` |
+
+### Não verificado neste bloco
+
+- Execução real do modo headless (`claude -p` com `headless base=...`): fica para a verificação de ponta a ponta.
+
+### Desvios
+
+Nenhum.
+
+### Bloqueios
+
+Nenhum.
+
+---
