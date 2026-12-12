@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "kind": "spec_review",
+  "verdict": "changes_requested",
+  "round": 2,
+  "max_rounds": 3,
+  "round_limit_reached": false,
+  "model": "opus",
+  "model_fallback": false,
+  "spec_path": "docs/specs/02-revisao-headless.md",
+  "base": null,
+  "head": "c4e8f10",
+  "findings": [
+    {
+      "id": "A1",
+      "severity": "high",
+      "blocking": true,
+      "file": "docs/specs/02-revisao-headless.md",
+      "line": 88,
+      "title": "Critério de aceite sem teste",
+      "description": "O bloco promete validação automatizada, mas nenhum passo define o comando.",
+      "fix": "Incluir o comando de validação no critério de aceite do bloco."
+    }
+  ],
+  "fix_spec_path": null,
+  "hardened_spec_path": "docs/specs/02-revisao-headless.md",
+  "commits": ["a7f03d2"],
+  "summary": "Spec reprovada com um achado alto bloqueante. A spec foi endurecida e commitada.",
+  "error": null
+}

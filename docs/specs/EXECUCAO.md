@@ -452,3 +452,45 @@ Observação: os scripts `lint` e `test` do projeto de teste são stubs (`echo`)
 ### Bloqueios
 
 - Nenhum. O teste de ponta a ponta foi executado pelo dono e passou.
+
+---
+
+## Bloco 1 — Contrato headless e schema do resultado (spec 02-revisao-headless)
+
+**Data**: 2026-12-12
+
+### Conferência do estado atual
+
+- `skills/post-implementation-review/SKILL.md`: "Entrada" na linha 36 e "AGUARDE o usuário" na linha 242, como citado. Sem saída em arquivo.
+- `skills/spec-hardener/SKILL.md`: etapa 1 com "pergunte" na linha 26 e resumo final no chat na etapa 5 (linha 229), como citado.
+- `agents/spec-reviewer.md`: saída textual rígida, como citado. Sem divergência em relação à spec.
+
+### Arquivos criados
+
+- `docs/headless.md`: ativação, argumentos comuns com padrões, as 7 regras, regra de rodadas, 7 códigos de erro e invariantes.
+- `schemas/result.schema.json`: JSON Schema draft 2020-12 com todos os campos, enums para `kind`, `verdict`, `model`, `severity` e `error.code`, e as invariantes em `allOf`/`if-then`.
+- `schemas/examples/`: `pr-review.approved.json`, `pr-review.changes-requested.json`, `spec-review.changes-requested.json` e `error.json`.
+
+### Comandos executados
+
+| Comando | Resultado |
+|---|---|
+| `jq empty` em `schemas/result.schema.json` e nos quatro exemplos | passou |
+| Checagem jq das invariantes nos exemplos (`error` ⇔ `error != null`; `blocking` ⇔ `critical`/`high`; `approved` ⇔ nenhum bloqueante, para verdictos não `error`) | passou nos quatro |
+| `bash scripts/check.sh` | passou — `ok: 5 skills, 5 agents, 7 json` |
+
+### Não verificado neste bloco
+
+- Validação do schema por um validador JSON Schema draft 2020-12 completo: não há validador no repositório. A conferência foi feita com `jq` sobre as invariantes e a leitura do schema.
+- Uso do contrato pelas skills: fica para os Blocos 3 e 4.
+
+### Desvios
+
+- Nenhum desvio de conteúdo. Duas precisões de redação:
+  - A invariante "`approved` se e só se nenhum achado é bloqueante" foi precisada em `docs/headless.md`: vale para `approved` e `changes_requested` (este exige ao menos um achado bloqueante). Para `error` a regra não se aplica, porque a lista de achados pode estar vazia; sem essa precisão, a regra literal reprovaria o próprio exemplo de `error`.
+  - O schema impõe a regra de `approved` e de `changes_requested` com `allOf`/`if-then`, e impõe `blocking` pela severidade em cada achado.
+- `docs/headless.md` cita `gh` e `git` na regra 4, porque a spec exige que a proibição seja escrita nominalmente. A regra "nenhum arquivo cita ferramenta específica" do critério de aceite conflita com essa exigência; mantive a proibição explícita, como a spec pede.
+
+### Bloqueios
+
+Nenhum.

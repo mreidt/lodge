@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "kind": "pr_review",
+  "verdict": "error",
+  "round": 1,
+  "max_rounds": 3,
+  "round_limit_reached": false,
+  "model": "sonnet",
+  "model_fallback": true,
+  "spec_path": "docs/specs/02-revisao-headless.md",
+  "base": "main",
+  "head": "3f9c2a1",
+  "findings": [],
+  "fix_spec_path": null,
+  "hardened_spec_path": null,
+  "commits": [],
+  "summary": "A execução parou antes da revisão por falta de árvore limpa.",
+  "error": {
+    "code": "dirty_worktree",
+    "message": "Há alterações não commitadas fora do diretório de saída."
+  }
+}
