@@ -57,3 +57,11 @@ Regras do formato:
 - A última linha da resposta é sempre `FIM`. Sem essa linha, a saída é considerada inválida.
 
 Não escreva texto antes de `VEREDITO` nem depois de `FIM`.
+
+## Seleção e fallback
+
+Estas regras são escritas aqui e repetidas nas skills que usam o agent (`post-implementation-review` e `spec-hardener`, modos headless).
+
+- A skill chama `subagent_type: "lodge:spec-reviewer-heavy"`. Com `modelo=sonnet`, passa a sobrescrita `model: "sonnet"`.
+- Se a chamada em Opus falhar (erro do tool, cota ou indisponibilidade) ou voltar sem a linha `FIM`, a skill repete **uma vez** com `model: "sonnet"` e marca `model_fallback: true`.
+- Se a segunda também falhar → `error` com `reviewer_unavailable`.

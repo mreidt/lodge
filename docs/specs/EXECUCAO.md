@@ -464,6 +464,7 @@ Observação: os scripts `lint` e `test` do projeto de teste são stubs (`echo`)
 | Comando | Resultado |
 |---|---|
 | `bash scripts/check.sh` | passou — `ok: 5 skills, 6 agents, 2 json` |
+| `bash scripts/check.sh` após a correção da revisão (seção "Seleção e fallback") | passou — `ok: 5 skills, 6 agents, 2 json` |
 
 ### Não verificado neste bloco
 
